@@ -147,7 +147,7 @@ footer a{color:var(--mute)}
 
 .dock{display:none}
 @media(max-width:600px){
-  .hcall{display:none}
+  .hcall{padding:0 0 10px}.hcall .btn{min-height:40px;font-size:15px}
   .dock{display:flex;gap:10px;position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
   .dock .btn{flex:1;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
   footer{padding-bottom:110px}
