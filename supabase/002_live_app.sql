@@ -95,3 +95,6 @@ revoke insert, update on public.profiles from authenticated;
 
 -- הגנה נוספת: TRUNCATE עוקף RLS, לכן חוסמים אותו לגמרי ללקוחות
 revoke truncate, trigger, references on all tables in schema public from anon, authenticated;
+
+-- שירות ניהול העובדות (Edge Function) פועל כ-service_role וצריך הרשאות מפורשות
+grant all on all tables in schema public to service_role; grant usage, select on all sequences in schema public to service_role; grant execute on all functions in schema public to service_role;
