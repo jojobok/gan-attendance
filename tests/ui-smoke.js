@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
-await p.goto('file://'+require('path').resolve(__dirname,'../public/index.html'));
+await p.goto('file://'+require('path').resolve(__dirname,'../docs/index.html'));
 const pin=async()=>{for(const k of '1234')await p.click(`[data-k="${k}"]`)};
 await p.click('[data-who=ru]');await pin();
 console.log('ru start disabled:',await p.$eval('[data-act=clockIn]',e=>e.disabled), 'state:',await p.textContent('.state'));

@@ -1,7 +1,7 @@
 // Service worker מינימלי: שומר את מעטפת האפליקציה לפתיחה מהירה.
 // דיווחי נוכחות לעולם לא נשמרים כאן ולא נשלחים "אופליין" – הם חייבים להגיע לשרת כדי לקבל את שעון השרת.
-const CACHE = 'gan-att-shell-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'gan-att-shell-v2';
+const SHELL = ['./', './index.html', './app.js', './config.js', './vendor/supabase-2.119.2.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n))))));
 self.addEventListener('fetch', e => {

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="שעון נוכחות">
+<link rel="manifest" href="manifest.webmanifest">
+<title>שעון נוכחות | גן ילדי ישראל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and reassuring for people who don't like phones
+   IDEA the old punch clock on the kindergarten wall: one big face, one card per worker
+   PICTURE the live clock face and one huge green button; for the manager, a row of time cards
+   COLOUR deep garden green ground band, white body, sun yellow accent, coral for "end" and problems
+   TYPE Rubik 800 for the clock and titles, Rubik for text
+   LAYOUT phone first: one column, button in the thumb zone; manager gets tabs and wide tables */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#14231f,#e8f0ec);--mute:light-dark(#5b6b66,#9fb2ab);
+--band:light-dark(#0f5c4a,#0b3f33);--bandink:#ffffff;--sun:#ffc93c;--go:#1f9d55;--go2:#17824a;
+--end:#e0533f;--line:light-dark(#dfe7e3,#24332e);--card:light-dark(#f4f8f6,#15211d);--warn:light-dark(#fff3d1,#3a3014);--bad:light-dark(#fde6e2,#3d1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+.top{background:var(--band);color:var(--bandink);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:700;flex:1}
+.top small{display:block;font-weight:400;opacity:.85;font-size:14px}
+.top button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:10px 14px;min-height:44px}
+.demo{background:var(--sun);color:#3a2a00;font-size:14px;text-align:center;padding:6px 12px}
+main{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.narrow{max-width:520px;margin:0 auto}
+h2{font-size:28px;line-height:1.1;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:19px;margin:22px 0 10px}
+.mute{color:var(--mute)}
+/* login */
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.who button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 12px;text-align:start;min-height:72px}
+.who button b{display:block;font-size:19px}
+.who button[aria-pressed=true]{border-color:var(--go);background:color-mix(in srgb,var(--go) 12%,var(--bg))}
+.pin{display:flex;gap:10px;justify-content:center;margin:18px 0 8px;direction:ltr}
+.pin span{width:46px;height:56px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:0 auto;direction:ltr}
+.pad button{min-height:62px;font-size:26px;font-weight:700;border-radius:16px;border:0;background:var(--card)}
+.pad button:active{background:var(--line)}
+/* clock card */
+.face{background:var(--band);color:#fff;border-radius:26px;padding:22px 18px 24px;text-align:center;position:relative;overflow:hidden}
+.face::after{content:"";position:absolute;inset:-70px auto auto -70px;width:150px;height:150px;border-radius:50%;background:var(--sun);opacity:.18}
+.face .nm{font-size:22px;font-weight:700}
+.face .dt{opacity:.9}
+.clock{font-size:clamp(64px,22vw,104px);font-weight:800;line-height:1;margin:10px 0 4px;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock small{font-size:.32em;opacity:.7;margin-inline-start:4px}
+.state{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:500}
+.big{display:block;width:100%;border:0;border-radius:24px;min-height:96px;font-size:30px;font-weight:800;color:#fff;margin-top:16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+.start{background:var(--go)}.stop{background:var(--end);min-height:80px;font-size:26px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{border:2px solid var(--line);background:var(--bg);border-radius:16px;min-height:56px;padding:10px 14px;font-weight:500}
+.btn.pri{background:var(--go);border-color:var(--go);color:#fff}
+.btn.danger{background:var(--end);border-color:var(--end);color:#fff}
+.btn.sm{min-height:44px;font-size:15px;padding:6px 12px;border-radius:12px}
+.locdemo{margin-top:22px;padding:12px;border:2px dashed var(--line);border-radius:16px;font-size:15px}
+.locdemo label{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;min-height:36px}
+.link{background:none;border:0;color:var(--go);text-decoration:underline;padding:8px 0;min-height:44px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(5,20,15,.55);display:grid;place-items:end center;z-index:20;padding:12px}
+@media(min-width:700px){.veil{place-items:center}}
+.sheet{background:var(--bg);border-radius:24px;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));width:min(560px,100%);max-height:88vh;overflow:auto}
+.sheet h2{font-size:24px}
+.ok{font-size:64px;line-height:1;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:4px auto 12px;color:#fff;background:var(--go)}
+.ok.w{background:#d79a00}
+.center{text-align:center}
+.f{display:grid;gap:6px;margin:12px 0}
+.f input,.f select,.f textarea{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:50px;font-size:17px;width:100%}
+.err{color:var(--end);font-weight:500;min-height:1.5em}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--card)}
+.tag.g{background:color-mix(in srgb,var(--go) 18%,var(--bg));color:light-dark(#0d5a31,#7fe0a8)}
+.tag.y{background:var(--warn);color:light-dark(#6b4b00,#ffd977)}
+.tag.r{background:var(--bad);color:light-dark(#8c2414,#ff9d8c)}
+.tag.b{background:light-dark(#e3ecff,#1b2640);color:light-dark(#1f45a8,#9db8ff)}
+/* manager */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:48px;border-radius:12px 12px 0 0;font-weight:500;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--card);box-shadow:inset 0 -3px 0 var(--go)}
+.tabs .cnt{background:var(--end);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-inline-start:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px}
+.kpi b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tc{border-radius:16px;padding:14px;background:var(--card);border-inline-start:6px solid var(--line)}
+.tc.in{border-color:var(--go)}.tc.done{border-color:#4b74d6}.tc.none{border-color:var(--end)}.tc.off{border-color:var(--sun)}.tc.wait{border-color:var(--line)}
+.tc b{font-size:18px}.tc .role{color:var(--mute);font-size:14px}
+.tc .times{margin-top:8px;display:flex;gap:14px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.bar .f{margin:0}
+.req{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.req .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.req input{flex:1 1 220px;border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;background:var(--bg)}
+.empty{padding:26px;text-align:center;color:var(--mute);background:var(--card);border-radius:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.priv h3{margin-top:16px}.priv p,.priv li{font-size:16px}
+@media(max-width:600px){h2{font-size:24px}table{font-size:14px}th,td{padding:8px 4px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.ok{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>שעון נוכחות | גן ילדי ישראל<small>בניהול דקלה חיים</small></h1>
+  <button id="outBtn" class="hide">יציאה מהחשבון</button>
+</header>
+<main id="app"><div class="empty">טוען…</div></main>
+<div id="veil" class="veil hide" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<noscript>יש לאפשר JavaScript</noscript>
+<script src="config.js"></script>
+<script src="vendor/supabase-2.119.2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
