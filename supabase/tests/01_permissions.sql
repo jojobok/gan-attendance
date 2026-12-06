@@ -1,0 +1,23 @@
+\set ON_ERROR_STOP 0
+insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),('00000000-0000-0000-0000-000000000003');
+insert into profiles(id,full_name,is_admin) values ('00000000-0000-0000-0000-000000000001','דקלה',true),('00000000-0000-0000-0000-000000000002','רותי',false),('00000000-0000-0000-0000-000000000003','מיכל',false);
+insert into gan_settings(address,lat,lng,radius_m) values ('x',32.0853,34.7818,150);
+grant select on all tables in schema public to authenticated; grant insert on correction_requests to authenticated;
+set role authenticated;
+set test.uid='00000000-0000-0000-0000-000000000002';
+select 'in_ok' t, in_loc, status from clock_in(32.0854,34.7819,10);
+select 'double_in (expect error)'; select clock_in(32.0854,34.7819,10);
+select 'out' t, out_loc, status from clock_out(32.2,34.9,10);
+select 'out_again (expect error)'; select clock_out();
+select 'direct insert (expect denied)'; insert into shifts(emp_id,work_date,clock_in,in_loc) values (auth.uid(),current_date,now(),'ok');
+insert into correction_requests(emp_id,work_date,kind,req_in,reason) values (auth.uid(),il_today(),'in','07:30','שכחתי');
+select 'admin fn as employee (expect forbidden)'; select admin_set_shift(null,auth.uid(),il_today(),'07:00','15:00','x');
+set test.uid='00000000-0000-0000-0000-000000000003';
+select 'michal sees rows from ruti:' t, count(*) from shifts;
+set test.uid='00000000-0000-0000-0000-000000000001';
+select 'admin sees:' t, count(*) from shifts;
+select 'decide no reason (expect error)'; select admin_decide_correction((select id from correction_requests limit 1),true,'');
+select admin_decide_correction((select id from correction_requests limit 1),true,'אושר טלפונית');
+select 'after correction' t, to_char(clock_in at time zone 'Asia/Jerusalem','HH24:MI') cin, edited, status from shifts;
+select 'audit' t, action, reason from audit_log;
+select 'delete audit (expect denied)'; delete from audit_log;

@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
+await p.goto('file://'+require('path').resolve(__dirname,'../public/index.html'));
+const pin=async()=>{for(const k of '1234')await p.click(`[data-k="${k}"]`)};
+await p.click('[data-who=ru]');await pin();
+console.log('ru start disabled:',await p.$eval('[data-act=clockIn]',e=>e.disabled), 'state:',await p.textContent('.state'));
+console.log('start disabled while open (no double clock-in):',await p.$eval('[data-act=clockIn]',e=>e.disabled));
+await p.click('[data-act=clockOut]');await p.click('[data-s=go]');await p.waitForSelector('.ok');console.log('out:',await p.textContent('#sheet h2'));await p.click('[data-s=x]');
+console.log('end disabled with no open shift:',await p.$eval('[data-act=clockOut]',e=>e.disabled));
+await p.check('[value=out]');await p.click('[data-act=clockIn]');await p.waitForSelector('[data-s=send]');console.log('fail:',await p.textContent('#sheet h2'));await p.fill('#why','בחצר');await p.click('[data-s=send]');
+await p.screenshot({path:'/tmp/emp.png'});
+await p.click('[data-act=myHours]');await p.click('[data-s=x]');
+await p.click('#outBtn');await p.click('[data-who=dk]');await pin();
+await p.screenshot({path:'/tmp/mgr.png',fullPage:true});
+for(const t of ['month','req','abs','set']){await p.click(`[data-tab=${t}]`);}
+await p.click('[data-tab=req]');const n=await p.$$eval('.req',x=>x.length);console.log('requests:',n);
+const first=await p.$('.req input');await first.fill('אושר בשיחה');await p.click('.req .pri');console.log('after approve:',await p.$$eval('.req',x=>x.length));
+await p.click('[data-tab=month]');await p.click('[data-edit]');await p.click('[data-s=ok]');console.log('reason req:',await p.textContent('#ee'));await p.fill('#er','בדיקה');await p.click('[data-s=ok]');
+await p.click('[data-tab=set]');console.log('audit rows:',await p.$$eval('#pane table.stack tbody tr',x=>x.length));
+await p.setViewportSize({width:1100,height:900});await p.click('[data-tab=today]');await p.screenshot({path:'/tmp/mgr-wide.png'});
+console.log('overflow:',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
+console.log('errors:',errs);await b.close()})();

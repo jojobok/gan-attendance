@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="שעון נוכחות">
+<link rel="manifest" href="manifest.webmanifest">
+<title>שעון נוכחות | גן ילדי ישראל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and reassuring for people who don't like phones
+   IDEA the old punch clock on the kindergarten wall: one big face, one card per worker
+   PICTURE the live clock face and one huge green button; for the manager, a row of time cards
+   COLOUR deep garden green ground band, white body, sun yellow accent, coral for "end" and problems
+   TYPE Rubik 800 for the clock and titles, Rubik for text
+   LAYOUT phone first: one column, button in the thumb zone; manager gets tabs and wide tables */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#14231f,#e8f0ec);--mute:light-dark(#5b6b66,#9fb2ab);
+--band:light-dark(#0f5c4a,#0b3f33);--bandink:#ffffff;--sun:#ffc93c;--go:#1f9d55;--go2:#17824a;
+--end:#e0533f;--line:light-dark(#dfe7e3,#24332e);--card:light-dark(#f4f8f6,#15211d);--warn:light-dark(#fff3d1,#3a3014);--bad:light-dark(#fde6e2,#3d1f1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hide{display:none!important}
+.top{background:var(--band);color:var(--bandink);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:700;flex:1}
+.top small{display:block;font-weight:400;opacity:.85;font-size:14px}
+.top button{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:10px 14px;min-height:44px}
+.demo{background:var(--sun);color:#3a2a00;font-size:14px;text-align:center;padding:6px 12px}
+main{max-width:1100px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.narrow{max-width:520px;margin:0 auto}
+h2{font-size:28px;line-height:1.1;margin:6px 0 14px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:19px;margin:22px 0 10px}
+.mute{color:var(--mute)}
+/* login */
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.who button{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 12px;text-align:start;min-height:72px}
+.who button b{display:block;font-size:19px}
+.who button[aria-pressed=true]{border-color:var(--go);background:color-mix(in srgb,var(--go) 12%,var(--bg))}
+.pin{display:flex;gap:10px;justify-content:center;margin:18px 0 8px;direction:ltr}
+.pin span{width:46px;height:56px;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-size:28px;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:0 auto;direction:ltr}
+.pad button{min-height:62px;font-size:26px;font-weight:700;border-radius:16px;border:0;background:var(--card)}
+.pad button:active{background:var(--line)}
+/* clock card */
+.face{background:var(--band);color:#fff;border-radius:26px;padding:22px 18px 24px;text-align:center;position:relative;overflow:hidden}
+.face::after{content:"";position:absolute;inset:-70px auto auto -70px;width:150px;height:150px;border-radius:50%;background:var(--sun);opacity:.18}
+.face .nm{font-size:22px;font-weight:700}
+.face .dt{opacity:.9}
+.clock{font-size:clamp(64px,22vw,104px);font-weight:800;line-height:1;margin:10px 0 4px;direction:ltr;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clock small{font-size:.32em;opacity:.7;margin-inline-start:4px}
+.state{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:500}
+.big{display:block;width:100%;border:0;border-radius:24px;min-height:96px;font-size:30px;font-weight:800;color:#fff;margin-top:16px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
+.start{background:var(--go)}.stop{background:var(--end);min-height:80px;font-size:26px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{border:2px solid var(--line);background:var(--bg);border-radius:16px;min-height:56px;padding:10px 14px;font-weight:500}
+.btn.pri{background:var(--go);border-color:var(--go);color:#fff}
+.btn.danger{background:var(--end);border-color:var(--end);color:#fff}
+.btn.sm{min-height:44px;font-size:15px;padding:6px 12px;border-radius:12px}
+.locdemo{margin-top:22px;padding:12px;border:2px dashed var(--line);border-radius:16px;font-size:15px}
+.locdemo label{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 4px 0;min-height:36px}
+.link{background:none;border:0;color:var(--go);text-decoration:underline;padding:8px 0;min-height:44px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgba(5,20,15,.55);display:grid;place-items:end center;z-index:20;padding:12px}
+@media(min-width:700px){.veil{place-items:center}}
+.sheet{background:var(--bg);border-radius:24px;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));width:min(560px,100%);max-height:88vh;overflow:auto}
+.sheet h2{font-size:24px}
+.ok{font-size:64px;line-height:1;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;margin:4px auto 12px;color:#fff;background:var(--go)}
+.ok.w{background:#d79a00}
+.center{text-align:center}
+.f{display:grid;gap:6px;margin:12px 0}
+.f input,.f select,.f textarea{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:50px;font-size:17px;width:100%}
+.err{color:var(--end);font-weight:500;min-height:1.5em}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:middle}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--card)}
+.tag.g{background:color-mix(in srgb,var(--go) 18%,var(--bg));color:light-dark(#0d5a31,#7fe0a8)}
+.tag.y{background:var(--warn);color:light-dark(#6b4b00,#ffd977)}
+.tag.r{background:var(--bad);color:light-dark(#8c2414,#ff9d8c)}
+.tag.b{background:light-dark(#e3ecff,#1b2640);color:light-dark(#1f45a8,#9db8ff)}
+/* manager */
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;min-height:48px;border-radius:12px 12px 0 0;font-weight:500;color:var(--mute)}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--card);box-shadow:inset 0 -3px 0 var(--go)}
+.tabs .cnt{background:var(--end);color:#fff;border-radius:99px;padding:0 7px;font-size:13px;margin-inline-start:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:16px;padding:12px 14px}
+.kpi b{display:block;font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tc{border-radius:16px;padding:14px;background:var(--card);border-inline-start:6px solid var(--line)}
+.tc.in{border-color:var(--go)}.tc.done{border-color:#4b74d6}.tc.none{border-color:var(--end)}.tc.off{border-color:var(--sun)}.tc.wait{border-color:var(--line)}
+.tc b{font-size:18px}.tc .role{color:var(--mute);font-size:14px}
+.tc .times{margin-top:8px;display:flex;gap:14px;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.bar .f{margin:0}
+.req{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.req .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.req input{flex:1 1 220px;border:2px solid var(--line);border-radius:12px;padding:10px;min-height:44px;background:var(--bg)}
+.empty{padding:26px;text-align:center;color:var(--mute);background:var(--card);border-radius:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.priv h3{margin-top:16px}.priv p,.priv li{font-size:16px}
+@media(max-width:600px){h2{font-size:24px}table{font-size:14px}th,td{padding:8px 4px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:start}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.ok{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.6);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar">גרסת הדגמה · נתונים לדוגמה בלבד · שום דיווח אינו נשלח לשרת</div>
+<header class="top">
+  <h1>שעון נוכחות | גן ילדי ישראל<small>בניהול דקלה חיים</small></h1>
+  <button id="outBtn" class="hide">יציאה מהחשבון</button>
+</header>
+<main id="app"></main>
+<div id="veil" class="veil hide" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+const TZ='Asia/Jerusalem', KEY='gan-att-demo-v1', DEMO_PIN='1234';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const P=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function il(ms){const p={};for(const x of P.formatToParts(new Date(ms)))p[x.type]=x.value;return{date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`,sec:p.second}}
+function ilMs(date,time){const[y,m,d]=date.split('-').map(Number),[h,mi]=time.split(':').map(Number);for(const off of[2,3]){const ms=Date.UTC(y,m-1,d,h-off,mi);if(il(ms).time===time&&il(ms).date===date)return ms}return Date.UTC(y,m-1,d,h-2,mi)}
+const HD=new Intl.DateTimeFormat('he-IL',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const HS=new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',weekday:'short',day:'numeric',month:'numeric'});
+const HM=new Intl.DateTimeFormat('he-IL',{timeZone:'UTC',month:'long',year:'numeric'});
+const wd=date=>new Date(date+'T12:00:00Z').getUTCDay();
+const shortDay=date=>HS.format(new Date(date+'T12:00:00Z'));
+const monthName=ym=>HM.format(new Date(ym+'-15T12:00:00Z'));
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>{m=Math.round(m);return`${Math.floor(m/60)}:${pad2(m%60)}`};
+const tOf=ms=>ms?il(ms).time:'';
+const now=()=>Date.now(); // בגרסה האמיתית: השעה נקבעת בשרת (now() ב-Supabase)
+const today=()=>il(now()).date;
+const isWork=date=>wd(date)<=4; // ראשון–חמישי
+const uid=()=>Math.random().toString(36).slice(2,10);
+function addDays(date,n){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+
+/* ---------- demo data ---------- */
+const EMPS=[
+ {id:'dk',name:'דקלה חיים',role:'מנהלת',admin:true},
+ {id:'ru',name:'רותי כהן',role:'גננת',start:'07:30',end:'14:00'},
+ {id:'mi',name:'מיכל לוי',role:'סייעת',start:'07:30',end:'16:00'},
+ {id:'si',name:'סיגל אברהם',role:'סייעת',start:'07:45',end:'14:30'},
+ {id:'no',name:'נועה פרץ',role:'סייעת',start:'07:30',end:'16:00'},
+ {id:'or',name:'אורית מזרחי',role:'סייעת צהריים',start:'12:00',end:'17:00'}];
+function seed(){
+  let s=20261206;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const st={emps:EMPS.map(e=>({...e})),shifts:[],corr:[],abs:[],audit:[],
+    settings:{address:'רחוב הדקל 12, עיר לדוגמה',lat:32.0853,lng:34.7818,radius:150,grace:10}};
+  const t=today(),ym=t.slice(0,7),first=addDays(ym+'-01',-1).slice(0,7)+'-01';
+  st.abs.push({id:uid(),emp:'no',from:t,to:addDays(t,1),type:'חופשה',note:'חופשה שאושרה מראש'});
+  st.abs.push({id:uid(),emp:'si',from:ym+'-02',to:ym+'-02',type:'מחלה',note:'אישור רפואי התקבל'});
+  const staff=st.emps.filter(e=>!e.admin);
+  for(let d=first;d<t;d=addDays(d,1)){
+    if(!isWork(d))continue;
+    for(const e of staff){
+      if(st.abs.some(a=>a.emp===e.id&&d>=a.from&&d<=a.to))continue;
+      const x=r(); if(x<.03)continue; // יום בלי דיווח
+      const late=r()<.12?8+Math.floor(r()*20):-Math.floor(r()*9);
+      const inM=mins(e.start)+late, outM=mins(e.end)+Math.floor(r()*25)-8;
+      const sh={id:uid(),emp:e.id,date:d,in:ilMs(d,hm(inM).padStart(5,'0')),out:ilMs(d,hm(outM).padStart(5,'0')),inLoc:'ok',outLoc:'ok',status:'ok'};
+      if(r()<.03)sh.out=null;
+      st.shifts.push(sh);
+    }
+  }
+  // היום
+  const nowMs=now(), add=(emp,tin,tout,loc='ok')=>{const a=ilMs(t,tin),b=tout?ilMs(t,tout):null;if(a>nowMs)return;st.shifts.push({id:uid(),emp,date:t,in:a,out:b&&b<nowMs?b:null,inLoc:loc,outLoc:b&&b<nowMs?'ok':null,status:loc==='ok'?'ok':'pending',note:loc==='ok'?'':'המיקום לא אושר בטלפון, הייתי בחצר האחורית'})};
+  add('ru','07:24');add('mi','07:41',null,'fail');add('si','07:40','13:05');
+  // בקשת תיקון ממתינה
+  const miss=st.shifts.find(x=>x.emp!=='mi'&&!x.out&&x.date<t);
+  if(miss)st.corr.push({id:uid(),emp:miss.emp,date:miss.date,kind:'out',outT:'14:05',reason:'שכחתי ללחוץ על סיום עבודה',status:'pending',at:nowMs-864e5});
+  st.corr.push({id:uid(),emp:'si',date:addDays(t,-1)<ym+'-01'?t:addDays(t,-1),kind:'in',inT:'07:35',reason:'הגעתי מוקדם וקיבלתי הורה בשער, דיווחתי מאוחר',status:'pending',at:nowMs-3600e3});
+  st.audit.push({at:nowMs-5*864e5,by:'דקלה חיים',emp:'רותי כהן',action:'עדכון שעת יציאה',details:'13:10 ← 14:00',reason:'יצאה לישיבת צוות במשרד הפיקוח'});
+  return st;
+}
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.emps)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
+let me=null, mgrTab='today', locMode='in';
+try{me=sessionStorage.getItem('gan-me')}catch(e){}
+const emp=id=>S.emps.find(e=>e.id===id);
+// משמרת פתוחה = כניסה של היום ללא יציאה. יציאה חסרה מיום קודם מסומנת כ"חסר" ומתוקנת בבקשת תיקון.
+const openShift=id=>S.shifts.find(s=>s.emp===id&&!s.out&&s.status!=='rejected'&&s.date===today());
+const absOn=(id,d)=>S.abs.find(a=>a.emp===id&&d>=a.from&&d<=a.to);
+const lateBy=sh=>{const e=emp(sh.emp);if(!e.start)return 0;const l=mins(tOf(sh.in))-mins(e.start);return l>S.settings.grace?l:0};
+const dur=sh=>sh.status!=='rejected'&&sh.in&&sh.out?Math.max(0,(sh.out-sh.in)/6e4):0;
+function log(emp_,action,details,reason){S.audit.unshift({at:now(),by:emp(me).name,emp:emp_,action,details,reason})}
+
+/* ---------- sheet ---------- */
+function sheet(html){$('#sheet').innerHTML=html;$('#veil').classList.remove('hide');const f=$('#sheet [autofocus]');f&&f.focus()}
+function close(){$('#veil').classList.add('hide')}
+$('#veil').addEventListener('click',e=>{if(e.target.id==='veil')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+/* ---------- login ---------- */
+let pick=null,pin='';
+function login(){
+  $('#outBtn').classList.add('hide');
+  $('#app').innerHTML=`<div class="narrow"><h2>שלום! מי נכנסת?</h2>
+  <div class="who">${S.emps.map(e=>`<button data-who="${e.id}" aria-pressed="${pick===e.id}"><b>${esc(e.name)}</b><span class="mute">${esc(e.role)}</span></button>`).join('')}</div>
+  <div id="pinBox" class="${pick?'':'hide'}"><p class="center" style="margin:18px 0 0">הקלידי קוד אישי בן 4 ספרות<br><span class="mute">בהדגמה הקוד הוא 1234</span></p>
+  <div class="pin">${[0,1,2,3].map(i=>`<span>${pin.length>i?'●':''}</span>`).join('')}</div>
+  <p class="err center" id="pinErr"></p>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-k="${k}" aria-label="${k==='⌫'?'מחיקה':k}">${k}</button>`).join('')}</div></div>
+  <p class="center"><button class="link" data-act="privacy">מדיניות פרטיות</button></p></div>`;
+}
+$('#app').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.who){pick=b.dataset.who;pin='';login();return}
+  if(b.dataset.k!==undefined){
+    if(b.dataset.k==='⌫')pin=pin.slice(0,-1);else if(pin.length<4)pin+=b.dataset.k;
+    if(pin.length===4){if(pin===DEMO_PIN){me=pick;pin='';pick=null;try{sessionStorage.setItem('gan-me',me)}catch(e){}render();return}
+      pin='';login();$('#pinErr').textContent='הקוד שגוי, נסי שוב';return}
+    login();return}
+  const a=b.dataset.act;if(a&&ACT[a])ACT[a](b);
+});
+$('#outBtn').onclick=()=>{me=null;try{sessionStorage.removeItem('gan-me')}catch(e){}render()};
+
+/* ---------- employee ---------- */
+let tick=null;
+function empView(){
+  const e=emp(me),o=openShift(me),t=today(),todayShifts=S.shifts.filter(s=>s.emp===me&&s.date===t);
+  const last=todayShifts.at(-1);
+  let st='עדיין לא התחלת עבודה היום';
+  if(o)st=`במשמרת מאז ${tOf(o.in)}`;else if(last)st=`סיימת היום ב-${tOf(last.out)} · ${hm(dur(last))} שעות`;
+  const old=S.shifts.find(s=>s.emp===me&&!s.out&&s.date<t&&s.status!=='rejected'&&!S.corr.some(c=>c.emp===me&&c.date===s.date&&c.status==='pending'));
+  const ab=absOn(me,t);
+  $('#app').innerHTML=`<div class="narrow">
+  <section class="face"><div class="nm">${esc(e.name)}</div><div class="dt">${HD.format(new Date())}</div>
+  <div class="clock" id="clk" aria-live="off">--:--</div>
+  <div class="state">${ab?`היום רשום: ${esc(ab.type)} · `:''}${esc(st)}</div></section>
+  <button class="big start" data-act="clockIn" ${o?'disabled':''}>התחלת עבודה</button>
+  <button class="big stop" data-act="clockOut" ${o?'':'disabled'}>סיום עבודה</button>
+  <div class="row2"><button class="btn" data-act="myHours">השעות שלי</button><button class="btn" data-act="fixReq">בקשת תיקון שעות</button></div>
+  ${old?`<p class="center" style="margin-top:14px"><span class="tag r">חסרה שעת סיום ב${shortDay(old.date)}</span> <button class="link" data-act="fixReq">לבקש תיקון</button></p>`:''}
+  ${myPending()}
+  <div class="locdemo"><b>הדגמה בלבד – תוצאת בדיקת המיקום:</b><br>
+  ${[['in','אני בגן'],['out','אני מחוץ לגן'],['deny','סירבתי להרשאת מיקום'],['real','מיקום אמיתי מהטלפון']].map(([v,l])=>`<label><input type="radio" name="loc" value="${v}" ${locMode===v?'checked':''}> ${l}</label>`).join('')}</div>
+  <p class="center"><button class="link" data-act="privacy">איך משתמשים במיקום שלי? מדיניות פרטיות</button></p></div>`;
+  document.querySelectorAll('[name=loc]').forEach(r=>r.onchange=()=>locMode=r.value);
+  const draw=()=>{const c=$('#clk');if(!c){clearInterval(tick);return}const x=il(now());c.innerHTML=`${x.time}<small>${x.sec}</small>`};
+  clearInterval(tick);draw();tick=setInterval(draw,1000);
+}
+function myPending(){
+  const c=S.corr.filter(c=>c.emp===me&&c.status==='pending').length+S.shifts.filter(s=>s.emp===me&&s.status==='pending').length;
+  return c?`<p class="center" style="margin-top:14px"><span class="tag y">${c===1?'בקשה אחת ממתינה':c+' בקשות ממתינות'} לאישור דקלה</span></p>`:'';
+}
+function dist(a,b,c,d){const R=6371e3,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b),h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function checkLoc(){
+  // נקרא רק ברגע הלחיצה. אין מעקב רציף. לא נשמרות קואורדינטות – רק "אומת/לא אומת".
+  return new Promise(res=>{
+    if(locMode==='in')return setTimeout(()=>res({ok:true}),700);
+    if(locMode==='out')return setTimeout(()=>res({ok:false,why:'נראה שאת לא בטווח הגן'}),700);
+    if(locMode==='deny')return setTimeout(()=>res({ok:false,why:'לא התקבלה הרשאת מיקום'}),400);
+    if(!navigator.geolocation)return res({ok:false,why:'המכשיר לא מאפשר בדיקת מיקום'});
+    navigator.geolocation.getCurrentPosition(p=>{const m=dist(p.coords.latitude,p.coords.longitude,S.settings.lat,S.settings.lng);
+      res(m<=S.settings.radius+Math.min(p.coords.accuracy,100)?{ok:true}:{ok:false,why:'נראה שאת לא בטווח הגן'})},
+      ()=>res({ok:false,why:'לא התקבלה הרשאת מיקום (בהדגמה הדפדפן חוסם מיקום)'}),{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+  });
+}
+let locExplained=false;
+function explainLoc(next){
+  try{locExplained=locExplained||localStorage.getItem('gan-loc-ok')==='1'}catch(e){}
+  if(locExplained)return next();
+  sheet(`<h2>בדיקת מיקום קצרה</h2><p>כשאת לוחצת על כניסה או יציאה, הטלפון יבדוק פעם אחת אם את בגן.</p>
+  <ul><li>אין מעקב רציף ואין מעקב ברקע.</li><li>לא שומרים את המיקום עצמו – רק אם הוא אומת.</li><li>אם הבדיקה לא מצליחה, הדיווח נשמר ונשלח לאישור דקלה.</li></ul>
+  <p class="mute">הטלפון עשוי לשאול "לאפשר מיקום?" – בחרי "אפשר".</p>
+  <button class="btn pri" style="width:100%" data-s="go" autofocus>הבנתי, אפשר להמשיך</button>`);
+  $('#sheet [data-s=go]').onclick=()=>{locExplained=true;try{localStorage.setItem('gan-loc-ok','1')}catch(e){}next()};
+}
+async function punch(kind){
+  const o=openShift(me);
+  if(kind==='in'&&o)return sheet(`<div class="center"><h2>כבר יש לך משמרת פתוחה</h2><p>התחלת עבודה ב-${tOf(o.in)}. אין צורך ללחוץ שוב.</p><button class="btn pri" data-s="x">סגירה</button></div>`),bindX();
+  if(kind==='out'&&!o)return sheet(`<div class="center"><h2>אין משמרת פתוחה</h2><p>כדי לסיים עבודה צריך קודם להתחיל. אם שכחת – אפשר לבקש תיקון.</p><button class="btn pri" data-s="x">סגירה</button></div>`),bindX();
+  sheet(`<div class="center"><h2>בודקים מיקום…</h2><p class="mute">רגע אחד</p></div>`);
+  const loc=await checkLoc(); const ms=now(), t=il(ms);
+  let sh;
+  if(kind==='in'){sh={id:uid(),emp:me,date:t.date,in:ms,out:null,inLoc:loc.ok?'ok':'fail',outLoc:null,status:loc.ok?'ok':'pending',note:''};S.shifts.push(sh)}
+  else{sh=o;sh.out=ms;sh.outLoc=loc.ok?'ok':'fail';if(!loc.ok)sh.status='pending'}
+  save();
+  const word=kind==='in'?'התחלת העבודה נרשמה':'סיום העבודה נרשם';
+  if(loc.ok){sheet(`<div class="center"><div class="ok">✓</div><h2>${word}</h2><p style="font-size:22px"><b class="t">${t.time}</b></p>${kind==='out'?`<p>עבדת היום ${hm(dur(sh))} שעות</p>`:''}<button class="btn pri" style="width:100%" data-s="x" autofocus>סגירה</button></div>`);bindX();return}
+  sheet(`<div class="center"><div class="ok w">!</div><h2>${word} · ממתין לאישור</h2><p><b class="t">${t.time}</b> · ${esc(loc.why)}</p></div>
+  <p>הדיווח <b>לא נמחק</b>. דקלה תאשר אותו. אפשר להוסיף הסבר קצר:</p>
+  <div class="f"><label for="why">הסבר (לא חובה)</label><input id="why" placeholder="למשל: הייתי בחצר, הטלפון לא קלט"></div>
+  <button class="btn pri" style="width:100%" data-s="send">שליחה לדקלה</button>`);
+  $('#sheet [data-s=send]').onclick=()=>{sh.note=$('#why').value.trim();save();close();render()};
+}
+function bindX(){const x=$('#sheet [data-s=x]');if(x)x.onclick=()=>{close();render()}}
+function monthRows(id,ym){
+  const days=[],t=today();
+  for(let d=ym+'-01';d.slice(0,7)===ym&&d<=t;d=addDays(d,1)){
+    const sh=S.shifts.filter(s=>s.emp===id&&s.date===d),ab=absOn(id,d);
+    if(!sh.length&&!isWork(d)&&!ab)continue;
+    days.push({d,sh,ab});
+  }
+  return days;
+}
+function sumMonth(id,ym){let tot=0,late=0,miss=0,days=0;for(const r of monthRows(id,ym)){if(r.sh.length)days++;for(const s of r.sh){tot+=dur(s);if(lateBy(s))late++;if(!s.out&&r.d<today())miss++}if(!r.sh.length&&!r.ab&&isWork(r.d)&&r.d<today())miss++}return{tot,late,miss,days}}
+const ACT={
+  clockIn:()=>explainLoc(()=>punch('in')),
+  clockOut:()=>explainLoc(()=>punch('out')),
+  privacy:()=>privacy(),
+  myHours:()=>{
+    const ym=today().slice(0,7),rows=monthRows(me,ym),s=sumMonth(me,ym);
+    sheet(`<h2>השעות שלי · ${monthName(ym)}</h2><div class="kpis"><div class="kpi"><b>${hm(s.tot)}</b><span>שעות החודש</span></div><div class="kpi"><b>${s.days}</b><span>ימי עבודה</span></div></div>
+    <div class="scroll"><table><thead><tr><th>יום</th><th class="n">כניסה</th><th class="n">יציאה</th><th class="n">שעות</th></tr></thead><tbody>
+    ${rows.slice().reverse().map(r=>r.sh.length?r.sh.map(s=>`<tr><td>${shortDay(r.d)} ${s.status==='pending'?'<span class="tag y">ממתין</span>':''}</td><td class="n">${tOf(s.in)}</td><td class="n">${s.out?tOf(s.out):'<span class="tag r">חסר</span>'}</td><td class="n">${s.out?hm(dur(s)):'–'}</td></tr>`).join(''):`<tr><td>${shortDay(r.d)}</td><td colspan="3" class="mute">${r.ab?esc(r.ab.type):r.d===today()?'עוד לא דווח':'אין דיווח'}</td></tr>`).join('')}
+    </tbody></table></div><button class="btn" style="width:100%;margin-top:14px" data-s="x">סגירה</button>`);bindX();
+  },
+  fixReq:()=>{
+    const t=today();
+    sheet(`<h2>בקשת תיקון שעות</h2><p class="mute">דקלה תקבל את הבקשה ותאשר או תדחה.</p>
+    <div class="f"><label for="fd">תאריך</label><input id="fd" type="date" value="${t}" max="${t}"></div>
+    <div class="f"><label for="fk">מה צריך לתקן?</label><select id="fk"><option value="in">שעת התחלה</option><option value="out">שעת סיום</option><option value="both">שכחתי לדווח את כל היום</option></select></div>
+    <div class="grid2"><div class="f"><label for="fi">שעת התחלה</label><input id="fi" type="time"></div><div class="f"><label for="fo">שעת סיום</label><input id="fo" type="time"></div></div>
+    <div class="f"><label for="fr">סיבה</label><textarea id="fr" rows="2" placeholder="למשל: שכחתי ללחוץ ביציאה"></textarea></div>
+    <p class="err" id="fe"></p><div class="row2"><button class="btn" data-s="x">ביטול</button><button class="btn pri" data-s="send">שליחה</button></div>`);
+    bindX();
+    $('#sheet [data-s=send]').onclick=()=>{const k=$('#fk').value,i=$('#fi').value,o=$('#fo').value,r=$('#fr').value.trim(),d=$('#fd').value;
+      if(!d||d>t)return $('#fe').textContent='יש לבחור תאריך עד היום';
+      if((k!=='out'&&!i)||(k!=='in'&&!o))return $('#fe').textContent='יש למלא את השעה';
+      if(k==='both'&&mins(o)<=mins(i))return $('#fe').textContent='שעת הסיום צריכה להיות אחרי ההתחלה';
+      if(!r)return $('#fe').textContent='יש לכתוב סיבה קצרה';
+      S.corr.push({id:uid(),emp:me,date:d,kind:k,inT:i,outT:o,reason:r,status:'pending',at:now()});save();
+      sheet(`<div class="center"><div class="ok">✓</div><h2>הבקשה נשלחה לדקלה</h2><button class="btn pri" data-s="x" autofocus>סגירה</button></div>`);bindX()};
+  },
+};
+
+/* ---------- manager ---------- */
+function mgrView(){
+  const pend=S.corr.filter(c=>c.status==='pending').length+S.shifts.filter(s=>s.status==='pending').length;
+  const tabs=[['today','היום'],['month','שעות וחודשי'],['req','בקשות'],['abs','חופשות והיעדרויות'],['set','הגדרות ותיעוד']];
+  $('#app').innerHTML=`<nav class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${mgrTab===k}">${l}${k==='req'&&pend?`<span class="cnt">${pend}</span>`:''}</button>`).join('')}</nav><section id="pane"></section>`;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{mgrTab=b.dataset.tab;mgrView()});
+  ({today:mToday,month:mMonth,req:mReq,abs:mAbs,set:mSet})[mgrTab]();
+}
+function mToday(){
+  const t=today(),nowM=mins(il(now()).time),staff=S.emps.filter(e=>!e.admin);
+  const rows=staff.map(e=>{const sh=S.shifts.filter(s=>s.emp===e.id&&s.date===t),ab=absOn(e.id,t),o=sh.find(s=>!s.out),l=sh[0]&&lateBy(sh[0]);
+    let k,lab;if(o){k='in';lab='במשמרת'}else if(sh.length){k='done';lab='סיימה'}else if(ab){k='off';lab=ab.type}else if(isWork(t)&&nowM>mins(e.start)+S.settings.grace){k='none';lab='טרם דיווחה · באיחור'}else{k='wait';lab='טרם דיווחה'}
+    return{e,sh,k,lab,l,pend:sh.some(s=>s.status==='pending')}});
+  const c=k=>rows.filter(r=>r.k===k).length;
+  $('#pane').innerHTML=`<h2>היום בגן · ${HD.format(new Date())}</h2>
+  <div class="kpis"><div class="kpi"><b>${c('in')}</b><span>במשמרת עכשיו</span></div><div class="kpi"><b>${c('done')}</b><span>סיימו עבודה</span></div><div class="kpi"><b>${c('none')+c('wait')}</b><span>טרם דיווחו</span></div><div class="kpi"><b>${rows.filter(r=>r.l).length}</b><span>איחורים היום</span></div><div class="kpi"><b>${c('off')}</b><span>בחופשה / היעדרות</span></div></div>
+  <div class="cards">${rows.map(r=>`<article class="tc ${r.k}"><b>${esc(r.e.name)}</b> <span class="role">· ${esc(r.e.role)}</span><div><span class="tag ${({in:'g',done:'b',none:'r',off:'y',wait:''})[r.k]}">${esc(r.lab)}</span> ${r.l?`<span class="tag r">איחור ${r.l} דק'</span>`:''} ${r.pend?'<span class="tag y">מיקום לא אומת</span>':''}</div>
+  <div class="times"><span>כניסה <b class="t">${r.sh[0]?tOf(r.sh[0].in):'–'}</b></span><span>יציאה <b class="t">${r.sh.at(-1)?.out?tOf(r.sh.at(-1).out):'–'}</b></span></div>
+  <div class="mute" style="font-size:14px">שעת התחלה מתוכננת <span class="t">${r.e.start}</span></div></article>`).join('')}</div>`;
+}
+let selEmp='ru',selYm=null;
+function mMonth(){
+  selYm=selYm||today().slice(0,7);
+  const staff=S.emps.filter(e=>!e.admin),yms=[...new Set(S.shifts.map(s=>s.date.slice(0,7)).concat(today().slice(0,7)))].sort().reverse();
+  const rows=monthRows(selEmp,selYm),s=sumMonth(selEmp,selYm);
+  $('#pane').innerHTML=`<h2>שעות עבודה · ${monthName(selYm)}</h2>
+  <div class="scroll"><table><thead><tr><th>עובדת</th><th class="n">ימים</th><th class="n">שעות</th><th class="n">איחורים</th><th class="n">חסרים</th><th></th></tr></thead><tbody>
+  ${staff.map(e=>{const x=sumMonth(e.id,selYm);return`<tr><td>${esc(e.name)}</td><td class="n">${x.days}</td><td class="n">${hm(x.tot)}</td><td class="n">${x.late||'–'}</td><td class="n">${x.miss?`<span class="tag r">${x.miss}</span>`:'–'}</td><td class="n"><button class="btn sm" data-emp="${e.id}">פירוט</button></td></tr>`}).join('')}</tbody></table></div>
+  <h3>פירוט יומי</h3>
+  <div class="bar"><div class="f"><label for="me">עובדת</label><select id="me">${staff.map(e=>`<option value="${e.id}" ${e.id===selEmp?'selected':''}>${esc(e.name)}</option>`).join('')}</select></div>
+  <div class="f"><label for="mm">חודש</label><select id="mm">${yms.map(y=>`<option value="${y}" ${y===selYm?'selected':''}>${monthName(y)}</option>`).join('')}</select></div>
+  <button class="btn pri" id="xls">הורדת דוח Excel</button><button class="btn" id="addDay">הוספת יום ידנית</button></div>
+  <p class="mute">${esc(emp(selEmp).name)}: ${hm(s.tot)} שעות · ${s.days} ימי עבודה · ${s.late} איחורים · ${s.miss} דיווחים חסרים</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>תאריך</th><th class="n">כניסה</th><th class="n">יציאה</th><th class="n">שעות</th><th>הערות</th><th></th></tr></thead><tbody>
+  ${rows.slice().reverse().map(r=>r.sh.length?r.sh.map(x=>`<tr><td>${shortDay(r.d)}</td><td class="n">${tOf(x.in)}</td><td class="n">${x.out?tOf(x.out):'<span class="tag r">חסר</span>'}</td><td class="n">${x.out?hm(dur(x)):'–'}</td><td>${lateBy(x)?`<span class="tag r">איחור ${lateBy(x)} דק'</span> `:''}${x.status==='pending'?'<span class="tag y">ממתין לאישור</span> ':''}${x.edited?'<span class="tag b">תוקן ידנית</span>':''}</td><td class="n"><button class="btn sm" data-edit="${x.id}">עריכה</button></td></tr>`).join(''):`<tr><td>${shortDay(r.d)}</td><td></td><td></td><td></td><td>${r.ab?`<span class="tag y">${esc(r.ab.type)}</span>`:r.d<today()?'<span class="tag r">אין דיווח</span>':'<span class="tag">טרם דווח</span>'}</td><td class="n"><button class="btn sm" data-addd="${r.d}">הוספה</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+  $('#me').onchange=e=>{selEmp=e.target.value;mMonth()};$('#mm').onchange=e=>{selYm=e.target.value;mMonth()};
+  $('#pane').querySelectorAll('[data-emp]').forEach(b=>b.onclick=()=>{selEmp=b.dataset.emp;mMonth();$('#me').scrollIntoView({behavior:'smooth'})});
+  $('#pane').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editShift(S.shifts.find(x=>x.id===b.dataset.edit)));
+  $('#pane').querySelectorAll('[data-addd]').forEach(b=>b.onclick=()=>editShift(null,b.dataset.addd));
+  $('#addDay').onclick=()=>editShift(null,today());
+  $('#xls').onclick=()=>excel(selEmp,selYm);
+}
+function editShift(x,date){
+  const e=emp(x?x.emp:selEmp);
+  sheet(`<h2>${x?'עריכת':'הוספת'} דיווח · ${esc(e.name)}</h2>
+  <div class="f"><label for="ed">תאריך</label><input id="ed" type="date" value="${x?x.date:date}" max="${today()}"></div>
+  <div class="grid2"><div class="f"><label for="ei">כניסה</label><input id="ei" type="time" value="${x?tOf(x.in):e.start}"></div><div class="f"><label for="eo">יציאה</label><input id="eo" type="time" value="${x&&x.out?tOf(x.out):''}"></div></div>
+  <div class="f"><label for="er">סיבת התיקון (חובה, נשמרת בתיעוד)</label><input id="er" placeholder="למשל: שכחה לדווח, אושר טלפונית"></div>
+  <p class="err" id="ee"></p><div class="row2">${x?'<button class="btn danger" data-s="del">מחיקת הדיווח</button>':'<button class="btn" data-s="x">ביטול</button>'}<button class="btn pri" data-s="ok">שמירה</button></div>`);
+  bindX();
+  const reason=()=>{const r=$('#er').value.trim();if(!r)$('#ee').textContent='יש לכתוב סיבה';return r};
+  $('#sheet [data-s=ok]').onclick=()=>{const d=$('#ed').value,i=$('#ei').value,o=$('#eo').value,r=reason();if(!r)return;
+    if(!d||!i)return $('#ee').textContent='חסרים תאריך או שעת כניסה';if(o&&mins(o)<=mins(i))return $('#ee').textContent='היציאה צריכה להיות אחרי הכניסה';
+    const before=x?`${x.date} ${tOf(x.in)}–${x.out?tOf(x.out):'?'}`:'אין דיווח';
+    if(!x){x={id:uid(),emp:e.id,inLoc:'manual',outLoc:null,status:'ok'};S.shifts.push(x)}
+    Object.assign(x,{date:d,in:ilMs(d,i),out:o?ilMs(d,o):null,outLoc:o?(x.outLoc||'manual'):null,status:'ok',edited:true});
+    log(e.name,before==='אין דיווח'?'הוספת דיווח ידנית':'עריכת דיווח',`${before} ← ${d} ${i}–${o||'?'}`,r);save();close();render()};
+  const del=$('#sheet [data-s=del]');if(del)del.onclick=()=>{const r=reason();if(!r)return;S.shifts=S.shifts.filter(s=>s!==x);log(e.name,'מחיקת דיווח',`${x.date} ${tOf(x.in)}–${x.out?tOf(x.out):'?'}`,r);save();close();render()};
+}
+function mReq(){
+  const loc=S.shifts.filter(s=>s.status==='pending'),cr=S.corr.filter(c=>c.status==='pending'),done=S.corr.filter(c=>c.status!=='pending').slice(-8).reverse();
+  const kind={in:'תיקון שעת התחלה',out:'תיקון שעת סיום',both:'דיווח יום שלם'};
+  $('#pane').innerHTML=`<h2>בקשות לאישור</h2>
+  ${!loc.length&&!cr.length?'<div class="empty">אין בקשות ממתינות. הכל מעודכן.</div>':''}
+  ${loc.map(s=>`<div class="req"><b>${esc(emp(s.emp).name)}</b> · <span class="tag y">מיקום לא אומת</span><div>${shortDay(s.date)} · כניסה <b class="t">${tOf(s.in)}</b>${s.out?` · יציאה <b class="t">${tOf(s.out)}</b>`:''}</div>${s.note?`<div class="mute">"${esc(s.note)}"</div>`:''}
+  <div class="acts"><input placeholder="סיבת ההחלטה (חובה)" data-r="${s.id}"><button class="btn sm pri" data-ls="${s.id}" data-v="ok">אישור</button><button class="btn sm" data-ls="${s.id}" data-v="no">דחייה</button></div></div>`).join('')}
+  ${cr.map(c=>`<div class="req"><b>${esc(emp(c.emp).name)}</b> · <span class="tag b">${kind[c.kind]}</span><div>${shortDay(c.date)}${c.inT?` · התחלה <b class="t">${c.inT}</b>`:''}${c.outT?` · סיום <b class="t">${c.outT}</b>`:''}</div><div class="mute">"${esc(c.reason)}"</div>
+  <div class="acts"><input placeholder="סיבת ההחלטה (חובה)" data-r="${c.id}"><button class="btn sm pri" data-cr="${c.id}" data-v="ok">אישור</button><button class="btn sm" data-cr="${c.id}" data-v="no">דחייה</button></div></div>`).join('')}
+  ${done.length?`<h3>החלטות אחרונות</h3><div class="scroll"><table class="stack"><thead><tr><th>עובדת</th><th>בקשה</th><th>החלטה</th><th>מאשרת</th><th>סיבה</th></tr></thead><tbody>${done.map(c=>`<tr><td>${esc(emp(c.emp).name)}</td><td>${kind[c.kind]} · ${shortDay(c.date)}</td><td><span class="tag ${c.status==='approved'?'g':'r'}">${c.status==='approved'?'אושר':'נדחה'}</span></td><td>${esc(c.by)}</td><td>${esc(c.note)}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  const getR=id=>{const i=$(`[data-r="${id}"]`),v=i.value.trim();if(!v){i.focus();i.placeholder='יש לכתוב סיבה לפני ההחלטה';i.style.borderColor='var(--end)'}return v};
+  $('#pane').querySelectorAll('[data-ls]').forEach(b=>b.onclick=()=>{const s=S.shifts.find(x=>x.id===b.dataset.ls),r=getR(s.id);if(!r)return;
+    if(b.dataset.v==='ok'){s.status='ok';log(emp(s.emp).name,'אישור דיווח ללא אימות מיקום',`${s.date} ${tOf(s.in)}`,r)}else{s.status='rejected';log(emp(s.emp).name,'דחיית דיווח ללא אימות מיקום',`${s.date} ${tOf(s.in)} (הדיווח נשמר, סומן כנדחה)`,r)}
+    save();mgrView()});
+  $('#pane').querySelectorAll('[data-cr]').forEach(b=>b.onclick=()=>{const c=S.corr.find(x=>x.id===b.dataset.cr),r=getR(c.id);if(!r)return;
+    c.status=b.dataset.v==='ok'?'approved':'rejected';c.by=emp(me).name;c.note=r;c.decided=now();
+    if(c.status==='approved'){let s=S.shifts.find(x=>x.emp===c.emp&&x.date===c.date);
+      if(!s){s={id:uid(),emp:c.emp,date:c.date,in:null,out:null,inLoc:'manual',outLoc:null,status:'ok'};S.shifts.push(s)}
+      if(c.inT)s.in=ilMs(c.date,c.inT);if(c.outT){s.out=ilMs(c.date,c.outT);s.outLoc=s.outLoc||'manual'}if(!s.in)s.in=s.out;s.edited=true}
+    log(emp(c.emp).name,c.status==='approved'?'אישור בקשת תיקון':'דחייה של בקשת תיקון',`${c.date} ${c.inT||''}${c.outT?' – '+c.outT:''}`,r);save();mgrView()});
+}
+function mAbs(){
+  const staff=S.emps.filter(e=>!e.admin),t=today(),list=S.abs.slice().sort((a,b)=>b.from.localeCompare(a.from));
+  $('#pane').innerHTML=`<h2>חופשות והיעדרויות</h2><div class="grid2"><div>
+  <div class="f"><label for="ae">עובדת</label><select id="ae">${staff.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></div>
+  <div class="grid2"><div class="f"><label for="af">מתאריך</label><input id="af" type="date" value="${t}"></div><div class="f"><label for="at">עד תאריך</label><input id="at" type="date" value="${t}"></div></div>
+  <div class="f"><label for="ay">סוג</label><select id="ay"><option>חופשה</option><option>מחלה</option><option>מילואים</option><option>היעדרות אחרת</option></select></div>
+  <div class="f"><label for="an">הערה</label><input id="an"></div><p class="err" id="aerr"></p><button class="btn pri" id="aadd">הוספה</button></div>
+  <div>${list.length?`<div class="scroll"><table class="stack"><thead><tr><th>עובדת</th><th>תאריכים</th><th>סוג</th><th>הערה</th><th></th></tr></thead><tbody>${list.map(a=>`<tr><td>${esc(emp(a.emp).name)}</td><td>${shortDay(a.from)}${a.to!==a.from?' – '+shortDay(a.to):''}</td><td><span class="tag y">${esc(a.type)}</span></td><td>${esc(a.note)}</td><td class="n"><button class="btn sm" data-del="${a.id}">הסרה</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">אין היעדרויות רשומות</div>'}</div></div>`;
+  $('#aadd').onclick=()=>{const a={id:uid(),emp:$('#ae').value,from:$('#af').value,to:$('#at').value,type:$('#ay').value,note:$('#an').value.trim()};
+    if(!a.from||!a.to||a.to<a.from)return $('#aerr').textContent='בדקי את התאריכים';S.abs.push(a);log(emp(a.emp).name,'הוספת '+a.type,`${a.from} – ${a.to}`,a.note||'—');save();mAbs()};
+  $('#pane').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const a=S.abs.find(x=>x.id===b.dataset.del);S.abs=S.abs.filter(x=>x!==a);log(emp(a.emp).name,'הסרת '+a.type,`${a.from} – ${a.to}`,'—');save();mAbs()});
+}
+function mSet(){
+  const g=S.settings,staff=S.emps.filter(e=>!e.admin);
+  $('#pane').innerHTML=`<h2>הגדרות הגן</h2><div class="grid2"><div>
+  <div class="f"><label for="sa">כתובת הגן</label><input id="sa" value="${esc(g.address)}"></div>
+  <div class="grid2"><div class="f"><label for="sl">קו רוחב</label><input id="sl" inputmode="decimal" value="${g.lat}"></div><div class="f"><label for="sg">קו אורך</label><input id="sg" inputmode="decimal" value="${g.lng}"></div></div>
+  <div class="f"><label for="sr">רדיוס אימות: <b id="srv">${g.radius}</b> מטר</label><input id="sr" type="range" min="50" max="500" step="10" value="${g.radius}"></div>
+  <div class="f"><label for="sc">איחור נספר אחרי (דקות)</label><input id="sc" type="number" min="0" max="60" value="${g.grace}"></div>
+  <button class="btn pri" id="ssave">שמירת הגדרות</button> <span id="sok" class="tag g hide">נשמר</span></div>
+  <div><h3 style="margin-top:0">שעות התחלה מתוכננות</h3><table><tbody>${staff.map(e=>`<tr><td>${esc(e.name)}<div class="mute" style="font-size:14px">${esc(e.role)}</div></td><td class="n"><input type="time" data-st="${e.id}" value="${e.start}" style="border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)"></td></tr>`).join('')}</tbody></table></div></div>
+  <h3>תיעוד שינויים ידניים</h3><p class="mute">כל תיקון נשמר עם שם המאשרת, התאריך והסיבה. התיעוד לא ניתן למחיקה.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מאשרת</th><th>עובדת</th><th>פעולה</th><th>פרטים</th><th>סיבה</th></tr></thead><tbody>${S.audit.map(a=>`<tr><td class="t">${il(a.at).date.split('-').reverse().join('.')} ${tOf(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.emp)}</td><td>${esc(a.action)}</td><td>${esc(a.details)}</td><td>${esc(a.reason)}</td></tr>`).join('')}</tbody></table></div>
+  <h3>הדגמה</h3><button class="btn" id="reset">איפוס נתוני ההדגמה</button> <button class="link" data-act="privacy">מדיניות פרטיות</button>`;
+  $('#sr').oninput=e=>$('#srv').textContent=e.target.value;
+  $('#ssave').onclick=()=>{const n={address:$('#sa').value.trim(),lat:+$('#sl').value,lng:+$('#sg').value,radius:+$('#sr').value,grace:+$('#sc').value};
+    if(!isFinite(n.lat)||!isFinite(n.lng))return;const ch=Object.keys(n).filter(k=>n[k]!==g[k]);if(ch.length){Object.assign(g,n);log('—','עדכון הגדרות הגן',ch.join(', '),'עדכון מנהלת')}
+    staff.forEach(e=>{const v=$(`[data-st="${e.id}"]`).value;if(v&&v!==e.start){log(e.name,'שינוי שעת התחלה',`${e.start} ← ${v}`,'עדכון מנהלת');e.start=v}});save();mSet();$('#sok').classList.remove('hide')};
+  $('#reset').onclick=()=>{S=seed();save();mgrTab='today';render()};
+}
+/* ---------- excel ---------- */
+let xlsxP=null;
+const loadX=()=>xlsxP=xlsxP||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+async function excel(id,ym){
+  const btn=$('#xls');btn.disabled=true;btn.textContent='מכין קובץ…';
+  try{
+    await loadX();const e=emp(id),rows=monthRows(id,ym),s=sumMonth(id,ym);
+    const aoa=[[`דוח נוכחות · ${e.name} · ${monthName(ym)}`],[`גן ילדי ישראל · הופק ${il(now()).date} ${il(now()).time} (שעון ישראל)`],[],['תאריך','יום','כניסה','יציאה','שעות','איחור (דק\')','אימות מיקום','הערות']];
+    const dn=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+    for(const r of rows){if(!r.sh.length){aoa.push([r.d.split('-').reverse().join('/'),dn[wd(r.d)],'','','','','',r.ab?r.ab.type:r.d<today()?'אין דיווח':''])}
+      for(const x of r.sh)aoa.push([r.d.split('-').reverse().join('/'),dn[wd(r.d)],tOf(x.in),x.out?tOf(x.out):'חסר',x.out?+(dur(x)/60).toFixed(2):'',lateBy(x)||'',x.inLoc==='ok'&&(!x.out||x.outLoc==='ok')?'אומת':x.inLoc==='manual'?'ידני':'לא אומת',[x.status==='pending'?'ממתין לאישור':'',x.edited?'תוקן ידנית':''].filter(Boolean).join(', ')])}
+    aoa.push([],['סה"כ שעות','',`${hm(s.tot)}`,'','',+(s.tot/60).toFixed(2)],['ימי עבודה',s.days],['איחורים',s.late],['דיווחים חסרים',s.miss]);
+    const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:12},{wch:8},{wch:8},{wch:8},{wch:8},{wch:10},{wch:12},{wch:22}];
+    XLSX.utils.book_append_sheet(wb,ws,'נוכחות');
+    const au=S.audit.filter(a=>a.emp===e.name).map(a=>[il(a.at).date,tOf(a.at),a.by,a.action,a.details,a.reason]);
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['תאריך','שעה','מאשרת','פעולה','פרטים','סיבה'],...au]),'תיעוד תיקונים');
+    wb.Workbook={Views:[{RTL:true}]};
+    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),fn=`נוכחות-${e.name}-${ym}.xlsx`;
+    const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const dl=window.claude?await window.claude.use('downloads'):null;
+    if(dl)await dl.save({filename:fn,data:blob});
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.append(a);a.click();a.remove()}
+    btn.textContent='הדוח הורד ✓';
+  }catch(err){btn.textContent='ההורדה לא הושלמה, נסי שוב'}
+  setTimeout(()=>{btn.disabled=false;btn.textContent='הורדת דוח Excel'},2500);
+}
+/* ---------- privacy ---------- */
+function privacy(){
+  sheet(`<div class="priv"><h2>מדיניות פרטיות (טיוטה)</h2><p class="mute">טיוטה לבדיקה משפטית לפני הפעלה אמיתית.</p>
+  <h3>מה נאסף</h3><ul><li>שם ותפקיד העובדת.</li><li>שעות התחלה וסיום עבודה, לפי שעון השרת (אזור זמן ישראל).</li><li>תוצאת בדיקת המיקום בלבד: "אומת" או "לא אומת". <b>לא נשמרות קואורדינטות.</b></li><li>בקשות תיקון, חופשות והיעדרויות, ותיעוד החלטות המנהלת.</li></ul>
+  <h3>מתי נבדק המיקום</h3><p>רק ברגע הלחיצה על "התחלת עבודה" או "סיום עבודה". אין מעקב רציף ואין מעקב ברקע. אפשר לסרב להרשאה – הדיווח יישמר ויישלח לאישור ידני.</p>
+  <h3>למה</h3><p>ניהול נוכחות ושכר כנדרש בדין. בדיקת המיקום היא עזר בלבד ואינה הוכחה מוחלטת לזהות או לנוכחות.</p>
+  <h3>מי רואה</h3><p>כל עובדת רואה רק את הדיווחים שלה. המנהלת רואה את כל הדיווחים. ההרשאות נאכפות בשרת.</p>
+  <h3>כמה זמן נשמר</h3><p>רישומי נוכחות נשמרים לתקופה הנדרשת לפי דיני העבודה והשכר בישראל (מוצע: 7 שנים, לאישור יועץ משפטי), ואחר כך נמחקים.</p>
+  <h3>זכויות</h3><p>אפשר לבקש מדקלה לעיין בנתונים ולבקש תיקון של מידע שגוי.</p>
+  <button class="btn pri" style="width:100%" data-s="c" autofocus>הבנתי</button></div>`);
+  $('#sheet [data-s=c]').onclick=close;
+}
+function render(){
+  close();
+  if(!me||!emp(me))return login();
+  $('#outBtn').classList.remove('hide');
+  emp(me).admin?mgrView():empView();
+}
+render();
+// PWA: רק כשהאפליקציה מתארחת באתר משלה (לא בתוך חלון ההדגמה)
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
