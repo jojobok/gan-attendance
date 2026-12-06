@@ -92,3 +92,6 @@ create trigger absences_audit after insert or delete on public.absences for each
 
 -- עובדות לא מעדכנות פרופילים בעצמן (רק דרך פונקציות מנהלת / Edge Function)
 revoke insert, update on public.profiles from authenticated;
+
+-- הגנה נוספת: TRUNCATE עוקף RLS, לכן חוסמים אותו לגמרי ללקוחות
+revoke truncate, trigger, references on all tables in schema public from anon, authenticated;
