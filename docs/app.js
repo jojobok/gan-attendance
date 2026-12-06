@@ -333,9 +333,14 @@ function mStaff(){
 function mSet(){
   const g=S.settings,staff=S.emps.filter(e=>e.active);
   $('#pane').innerHTML=`<h2>הגדרות הגן</h2><div class="grid2"><div>
-  <div class="f"><label for="sa">כתובת הגן</label><input id="sa" value="${esc(g.address)}"></div>
-  <button class="btn" id="here" style="width:100%">אני עומדת בגן: קבעי את המיקום שלי כמיקום הגן</button>
-  <div class="grid2"><div class="f"><label for="sl">קו רוחב</label><input id="sl" inputmode="decimal" value="${g.lat??''}"></div><div class="f"><label for="sg">קו אורך</label><input id="sg" inputmode="decimal" value="${g.lng??''}"></div></div>
+  <div class="f"><label for="sa">כתובת הגן (רחוב, מספר ועיר)</label><input id="sa" value="${esc(g.address)}" placeholder="למשל: הרצל 10, רחובות"></div>
+  <button class="btn pri" id="find" style="width:100%">איתור הכתובת במפה</button>
+  <div id="hits"></div>
+  <div id="map" style="height:260px;border-radius:16px;margin:12px 0;${g.lat?'':'display:none'}"></div>
+  <p class="mute" id="maphint" style="font-size:15px;${g.lat?'':'display:none'}">הנקודה הירוקה היא מיקום הגן. אם היא לא מדויקת, לחצי על המקום הנכון במפה.</p>
+  <details><summary class="mute">אפשרויות נוספות</summary>
+  <button class="btn" id="here" style="width:100%;margin-top:8px">אני עומדת בגן: קבעי את המיקום שלי</button>
+  <div class="grid2"><div class="f"><label for="sl">קו רוחב</label><input id="sl" inputmode="decimal" value="${g.lat??''}"></div><div class="f"><label for="sg">קו אורך</label><input id="sg" inputmode="decimal" value="${g.lng??''}"></div></div></details>
   <div class="f"><label for="sr">רדיוס אימות: <b id="srv">${g.radius}</b> מטר</label><input id="sr" type="range" min="50" max="500" step="10" value="${g.radius}"></div>
   <div class="f"><label for="sc">איחור נספר אחרי (דקות)</label><input id="sc" type="number" min="0" max="60" value="${g.grace}"></div>
   <p class="err" id="serr"></p><button class="btn pri" id="ssave">שמירת הגדרות</button> <span id="sok" class="tag g hide">נשמר</span></div>
@@ -343,8 +348,29 @@ function mSet(){
   <h3>תיעוד שינויים ידניים</h3><p class="mute">כל תיקון נשמר עם שם המאשרת, התאריך והסיבה. אי אפשר למחוק את התיעוד.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>מתי</th><th>מאשרת</th><th>עובדת</th><th>פעולה</th><th>פרטים</th><th>סיבה</th></tr></thead><tbody>${S.audit.map(a=>`<tr><td class="t">${il(a.at).date.split('-').reverse().join('.')} ${tOf(a.at)}</td><td>${esc(a.by)}</td><td>${esc(a.emp)}</td><td>${esc(a.action)}</td><td>${esc(a.details)}</td><td>${esc(a.reason)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">אין עדיין רשומות</td></tr>'}</tbody></table></div>
   <p><button class="link" data-act="privacy">מדיניות פרטיות</button></p>`;
-  $('#sr').oninput=e=>$('#srv').textContent=e.target.value;
-  $('#here').onclick=async()=>{busy('מאתרים מיקום…');const p=await getPos();close();if(!p)return $('#serr').textContent='לא התקבל מיקום. יש לאשר הרשאת מיקום בדפדפן.';$('#sl').value=p.lat.toFixed(6);$('#sg').value=p.lng.toFixed(6);$('#serr').textContent=`המיקום נקלט (דיוק כ-${Math.round(p.acc)} מ'). לחצי "שמירת הגדרות".`};
+  let map=null,pt=null,ring=null;
+  const setPt=(lat,lng,zoom)=>{$('#sl').value=(+lat).toFixed(6);$('#sg').value=(+lng).toFixed(6);showMap(+lat,+lng,zoom)};
+  const showMap=async(lat,lng,zoom)=>{
+    $('#map').style.display='';$('#maphint').style.display='';
+    try{await loadLeaflet()}catch(e){$('#map').style.display='none';return}
+    if(!map){map=L.map('map').setView([lat,lng],zoom||17);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+      map.on('click',e=>{setPt(e.latlng.lat,e.latlng.lng);$('#serr').textContent='המיקום עודכן. לחצי "שמירת הגדרות".'})}
+    else if(zoom)map.setView([lat,lng],zoom);
+    pt?pt.setLatLng([lat,lng]):pt=L.circleMarker([lat,lng],{radius:9,color:'#fff',weight:3,fillColor:'#1f9d55',fillOpacity:1}).addTo(map);
+    ring?ring.setLatLng([lat,lng]).setRadius(+$('#sr').value):ring=L.circle([lat,lng],{radius:+$('#sr').value,color:'#1f9d55',weight:2,fillOpacity:.12}).addTo(map);
+  };
+  if(isFinite(g.lat)&&g.lat!==null)showMap(g.lat,g.lng,16);
+  $('#sr').oninput=e=>{$('#srv').textContent=e.target.value;ring&&ring.setRadius(+e.target.value)};
+  $('#find').onclick=async()=>{const a=$('#sa').value.trim();if(a.length<3)return $('#serr').textContent='יש לכתוב כתובת';
+    $('#hits').innerHTML='<p class="mute">מחפשים…</p>';
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=il&accept-language=he&q='+encodeURIComponent(a));const j=await r.json();
+      if(!j.length){$('#hits').innerHTML='<p class="err">הכתובת לא נמצאה. נסי לכתוב רחוב, מספר ועיר, או לחצי על המיקום במפה.</p>';if(!map)showMap(31.9,34.85,8);return}
+      $('#hits').innerHTML=(j.length>1?'<p class="mute">בחרי את הכתובת הנכונה:</p>':'')+j.map((h,i)=>`<button class="btn sm" style="width:100%;text-align:start;margin-bottom:6px" data-hit="${i}">${esc(h.display_name)}</button>`).join('');
+      $('#hits').querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>{const h=j[+b.dataset.hit];setPt(h.lat,h.lon,17);$('#hits').innerHTML='';$('#serr').textContent='נמצא. בדקי שהנקודה במקום הנכון ולחצי "שמירת הגדרות".'});
+      if(j.length===1)$('#hits [data-hit]').click();
+    }catch(e){$('#hits').innerHTML='<p class="err">החיפוש נכשל. בדקי חיבור לאינטרנט ונסי שוב.</p>'}};
+  $('#sl').onchange=$('#sg').onchange=()=>{const a=parseFloat($('#sl').value),b=parseFloat($('#sg').value);if(isFinite(a)&&isFinite(b))showMap(a,b,16)};
+  $('#here').onclick=async()=>{busy('מאתרים מיקום…');const p=await getPos();close();if(!p)return $('#serr').textContent='לא התקבל מיקום. יש לאשר הרשאת מיקום בדפדפן.';setPt(p.lat,p.lng,17);$('#serr').textContent=`המיקום נקלט (דיוק כ-${Math.round(p.acc)} מ'). לחצי "שמירת הגדרות".`};
   $('#ssave').onclick=async()=>{const lat=parseFloat($('#sl').value),lng=parseFloat($('#sg').value),addr=$('#sa').value.trim();
     if(!isFinite(lat)||!isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return $('#serr').textContent='יש להגדיר מיקום תקין';
     const n={p_address:addr||'—',p_lat:lat,p_lng:lng,p_radius:+$('#sr').value,p_grace:+$('#sc').value};
@@ -355,6 +381,8 @@ function mSet(){
       await load();mSet();$('#sok').classList.remove('hide');
     }catch(e){$('#serr').textContent=ERR(e)}};
 }
+let leafP=null;
+const loadLeaflet=()=>leafP=leafP||new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.append(c);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';s.onload=ok;s.onerror=()=>{leafP=null;no()};document.head.append(s)});
 /* ---------- excel ---------- */
 let xlsxP=null;
 const loadX=()=>xlsxP=xlsxP||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>{xlsxP=null;no()};document.head.append(s)});
