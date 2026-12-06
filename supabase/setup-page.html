@@ -1,260 +1,185 @@
 <!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>הקמת מסד הנתונים</title>
-<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1513);--ink:light-dark(#14231f,#e8f0ec)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,Arial,sans-serif}
-main{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-size:28px;line-height:1.1;margin:0 0 12px}ol{padding-inline-start:22px}li{margin:6px 0}
-button{display:block;width:100%;min-height:72px;border:0;border-radius:20px;background:#1f9d55;color:#fff;font:700 24px system-ui;margin:16px 0}
-pre{direction:ltr;text-align:left;overflow:auto;max-height:50vh;font-size:12px;background:light-dark(#f4f8f6,#15211d);padding:12px;border-radius:12px}b.k{background:light-dark(#fff3d1,#3a3014);padding:0 4px;border-radius:4px}</style></head><body><main>
-<h1>הקמת מסד הנתונים</h1>
-<button id="c">העתקת קוד ההקמה</button>
-<ol><li>לוחצים על הכפתור הירוק למעלה.</li><li>ב-Supabase, בתפריט, נכנסים ל-<b class="k">SQL Editor</b>.</li><li>לוחצים <b class="k">New query</b> (או +), מדביקים, ולוחצים <b class="k">Run</b>.</li><li>אם מופיעה אזהרה על פעולה הרסנית (destructive), זה בגלל שורות שמסירות הרשאות. לוחצים לאשר ולהריץ.</li><li>אמור להופיע <b class="k">Success. No rows returned</b>. מצלמים מסך ושולחים.</li></ol>
-<details><summary>הצגת הקוד</summary><pre id="s">-- שעון נוכחות | גן ילדי ישראל — סכמת Supabase (שלב 2, טרם הופעלה)
--- עקרונות:
---   * שעת הדיווח נקבעת רק בשרת: now(), מוצגת באזור זמן Asia/Jerusalem.
---   * הרשאות נאכפות ב-RLS: עובדת רואה רק את עצמה, מנהלת רואה הכל.
---   * עובדת לא כותבת ישירות לטבלת המשמרות — רק דרך הפונקציות clock_in / clock_out.
---   * מיקום: נשלח לשרת רק בלחיצה, מחושב מרחק, ונשמר רק &quot;אומת / לא אומת&quot;. קואורדינטות לא נשמרות.
---   * כל שינוי ידני נרשם ב-audit_log (שם המאשרת, מועד, סיבה). אין עדכון/מחיקה ביומן.
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1513);--ink:light-dark(#14231f,#e8f0ec);--card:light-dark(#f4f8f6,#15211d)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}h1{font-size:28px;line-height:1.1;margin:0 0 8px}h2{font-size:21px;margin:0 0 8px}
+section{background:var(--card);border-radius:18px;padding:16px;margin:14px 0}section.done{opacity:.6}ol{padding-inline-start:22px;margin:6px 0}li{margin:5px 0}
+button{display:block;width:100%;min-height:60px;border:0;border-radius:16px;background:#1f9d55;color:#fff;font:700 20px system-ui;margin:12px 0 6px}
+pre{direction:ltr;text-align:left;overflow:auto;max-height:45vh;font-size:12px;background:var(--bg);padding:12px;border-radius:12px}b.k{background:light-dark(#fff3d1,#3a3014);padding:0 4px;border-radius:4px;white-space:nowrap}code{direction:ltr;unicode-bidi:isolate}</style></head><body><main>
+<h1>הקמת השרת: 4 שלבים קצרים</h1><p>שלב 0 (קובץ ההקמה הראשון) כבר בוצע בהצלחה ✓</p>
+<section><h2>שלב 1: עדכון מסד הנתונים</h2><button data-c="1">העתקת קוד שלב 1</button><details><summary>הצגת הקוד</summary><pre id="c1">-- שלב 2ב: פונקציות נוספות לאפליקציה המחוברת. להריץ אחרי schema.sql.
+-- אפשר להריץ שוב בבטחה (create or replace / if not exists).
 
-create extension if not exists pgcrypto;
+alter table public.profiles add column if not exists login_phone text unique;
 
--- ---------- טבלאות ----------
-create table public.profiles (
-  id          uuid primary key references auth.users(id) on delete cascade,
-  full_name   text not null,
-  job_title   text not null default &#x27;סייעת&#x27;,
-  is_admin    boolean not null default false,
-  planned_start time,
-  active      boolean not null default true,
-  created_at  timestamptz not null default now()
-);
-
-create table public.gan_settings (
-  id          int primary key default 1 check (id = 1),
-  address     text not null,
-  lat         double precision not null,
-  lng         double precision not null,
-  radius_m    int not null default 150 check (radius_m between 30 and 1000),
-  grace_min   int not null default 10 check (grace_min between 0 and 60),
-  updated_at  timestamptz not null default now()
-);
-
-create type public.loc_result as enum (&#x27;ok&#x27;, &#x27;fail&#x27;, &#x27;denied&#x27;, &#x27;manual&#x27;);
-create type public.shift_status as enum (&#x27;ok&#x27;, &#x27;pending&#x27;, &#x27;rejected&#x27;);
-
-create table public.shifts (
-  id          uuid primary key default gen_random_uuid(),
-  emp_id      uuid not null references public.profiles(id),
-  work_date   date not null,                       -- תאריך לפי שעון ישראל
-  clock_in    timestamptz not null,
-  clock_out   timestamptz,
-  in_loc      public.loc_result not null,
-  out_loc     public.loc_result,
-  status      public.shift_status not null default &#x27;ok&#x27;,
-  emp_note    text check (char_length(emp_note) &lt;= 300),
-  edited      boolean not null default false,
-  created_at  timestamptz not null default now(),
-  check (clock_out is null or clock_out &gt; clock_in)
-);
--- לא יותר ממשמרת פתוחה אחת לעובדת (מונע כניסה כפולה גם במקרה של לחיצה כפולה מקבילה)
-create unique index one_open_shift on public.shifts(emp_id) where clock_out is null and status &lt;&gt; &#x27;rejected&#x27;;
-create index shifts_emp_date on public.shifts(emp_id, work_date);
-
-create table public.correction_requests (
-  id          uuid primary key default gen_random_uuid(),
-  emp_id      uuid not null references public.profiles(id),
-  work_date   date not null,
-  kind        text not null check (kind in (&#x27;in&#x27;,&#x27;out&#x27;,&#x27;both&#x27;)),
-  req_in      time,
-  req_out     time,
-  reason      text not null check (char_length(reason) between 2 and 500),
-  status      text not null default &#x27;pending&#x27; check (status in (&#x27;pending&#x27;,&#x27;approved&#x27;,&#x27;rejected&#x27;)),
-  decided_by  uuid references public.profiles(id),
-  decided_at  timestamptz,
-  decision_reason text,
-  created_at  timestamptz not null default now()
-);
-
-create table public.absences (
-  id          uuid primary key default gen_random_uuid(),
-  emp_id      uuid not null references public.profiles(id),
-  from_date   date not null,
-  to_date     date not null check (to_date &gt;= from_date),
-  kind        text not null check (kind in (&#x27;חופשה&#x27;,&#x27;מחלה&#x27;,&#x27;מילואים&#x27;,&#x27;היעדרות אחרת&#x27;)),
-  note        text,
-  created_by  uuid not null references public.profiles(id),
-  created_at  timestamptz not null default now()
-);
-
-create table public.audit_log (
-  id          bigint generated always as identity primary key,
-  at          timestamptz not null default now(),
-  actor_id    uuid not null references public.profiles(id),
-  emp_id      uuid references public.profiles(id),
-  action      text not null,
-  details     jsonb not null default &#x27;{}&#x27;,
-  reason      text not null check (char_length(reason) &gt;= 2)
-);
-
--- ---------- עזר ----------
-create or replace function public.is_admin() returns boolean
-language sql stable security definer set search_path = public as $$
-  select coalesce((select is_admin from profiles where id = auth.uid() and active), false)
-$$;
-
-create or replace function public.il_today() returns date
-language sql stable as $$ select (now() at time zone &#x27;Asia/Jerusalem&#x27;)::date $$;
-
--- מרחק במטרים (haversine) — מחושב בשרת, התוצאה לא נשמרת
-create or replace function public.dist_m(lat1 float8, lng1 float8, lat2 float8, lng2 float8) returns float8
-language sql immutable as $$
-  select 2 * 6371000 * asin(sqrt(
-    power(sin(radians(lat2 - lat1) / 2), 2) +
-    cos(radians(lat1)) * cos(radians(lat2)) * power(sin(radians(lng2 - lng1) / 2), 2)))
-$$;
-
-create or replace function public.check_loc(p_lat float8, p_lng float8, p_acc float8) returns public.loc_result
-language plpgsql stable security definer set search_path = public as $$
-declare g gan_settings;
-begin
-  if p_lat is null or p_lng is null then return &#x27;denied&#x27;; end if;
-  select * into g from gan_settings where id = 1;
-  if dist_m(p_lat, p_lng, g.lat, g.lng) &lt;= g.radius_m + least(coalesce(p_acc, 0), 100) then return &#x27;ok&#x27;; end if;
-  return &#x27;fail&#x27;;
-end $$;
-
--- ---------- דיווח (העובדת קוראת רק לאלה) ----------
-create or replace function public.clock_in(p_lat float8 default null, p_lng float8 default null, p_acc float8 default null, p_note text default null)
-returns public.shifts language plpgsql security definer set search_path = public as $$
-declare r loc_result; s shifts;
+-- הגדרה ראשונית: המשתמשת הראשונה שנכנסת כשעדיין אין מנהלת – הופכת למנהלת.
+-- עובד רק כל עוד אין אף מנהלת במערכת. משתמשות נוצרות רק ידנית (הרשמה עצמית כבויה).
+create or replace function public.claim_first_admin(p_name text)
+returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception &#x27;not authenticated&#x27;; end if;
-  if exists (select 1 from shifts where emp_id = auth.uid() and clock_out is null and status &lt;&gt; &#x27;rejected&#x27; and work_date = il_today()) then
-    raise exception &#x27;כבר יש משמרת פתוחה&#x27; using errcode = &#x27;P0001&#x27;;
-  end if;
-  r := check_loc(p_lat, p_lng, p_acc);
-  insert into shifts(emp_id, work_date, clock_in, in_loc, status, emp_note)
-  values (auth.uid(), il_today(), now(), r, case when r = &#x27;ok&#x27; then &#x27;ok&#x27; else &#x27;pending&#x27; end::shift_status, left(p_note, 300))
-  returning * into s;
-  return s;
+  perform pg_advisory_xact_lock(4242);
+  if exists (select 1 from profiles where is_admin) then raise exception &#x27;כבר יש מנהלת במערכת&#x27;; end if;
+  insert into profiles(id, full_name, job_title, is_admin, login_phone)
+  values (auth.uid(), coalesce(nullif(trim(p_name), &#x27;&#x27;), &#x27;מנהלת&#x27;), &#x27;מנהלת&#x27;, true,
+          split_part((select email from auth.users where id = auth.uid()), &#x27;@&#x27;, 1))
+  on conflict (id) do update set is_admin = true, full_name = excluded.full_name;
+  insert into gan_settings(id, address, lat, lng) values (1, &#x27;יש להגדיר כתובת&#x27;, 31.778, 35.235)
+  on conflict (id) do nothing;
+  insert into audit_log(actor_id, emp_id, action, reason) values (auth.uid(), auth.uid(), &#x27;הגדרה ראשונית: מנהלת המערכת&#x27;, &#x27;הקמת המערכת&#x27;);
 end $$;
+grant execute on function public.claim_first_admin to authenticated;
 
-create or replace function public.clock_out(p_lat float8 default null, p_lng float8 default null, p_acc float8 default null, p_note text default null)
-returns public.shifts language plpgsql security definer set search_path = public as $$
-declare r loc_result; s shifts;
-begin
-  if auth.uid() is null then raise exception &#x27;not authenticated&#x27;; end if;
-  r := check_loc(p_lat, p_lng, p_acc);
-  update shifts set clock_out = now(), out_loc = r,
-         status = case when r = &#x27;ok&#x27; then status else &#x27;pending&#x27; end,
-         emp_note = coalesce(left(p_note, 300), emp_note)
-   where emp_id = auth.uid() and clock_out is null and status &lt;&gt; &#x27;rejected&#x27; and work_date = il_today()
-  returning * into s;
-  if s.id is null then raise exception &#x27;אין משמרת פתוחה&#x27; using errcode = &#x27;P0001&#x27;; end if;
-  return s;
-end $$;
+create or replace function public.whoami()
+returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(&#x27;has_profile&#x27;, exists(select 1 from profiles where id = auth.uid() and active),
+                            &#x27;any_admin&#x27;, exists(select 1 from profiles where is_admin))
+$$;
+grant execute on function public.whoami to authenticated;
 
--- ---------- פעולות מנהלת (חייבות סיבה, נרשמות ביומן) ----------
-create or replace function public.admin_set_shift(p_id uuid, p_emp uuid, p_date date, p_in time, p_out time, p_reason text)
-returns public.shifts language plpgsql security definer set search_path = public as $$
-declare old shifts; s shifts; v_in timestamptz; v_out timestamptz;
-begin
-  if not is_admin() then raise exception &#x27;forbidden&#x27;; end if;
-  if coalesce(trim(p_reason), &#x27;&#x27;) = &#x27;&#x27; then raise exception &#x27;חובה לציין סיבה&#x27;; end if;
-  v_in := (p_date + p_in) at time zone &#x27;Asia/Jerusalem&#x27;;
-  v_out := case when p_out is null then null else (p_date + p_out) at time zone &#x27;Asia/Jerusalem&#x27; end;
-  if p_id is null then
-    insert into shifts(emp_id, work_date, clock_in, clock_out, in_loc, out_loc, edited)
-    values (p_emp, p_date, v_in, v_out, &#x27;manual&#x27;, case when v_out is null then null else &#x27;manual&#x27; end::loc_result, true) returning * into s;
-  else
-    select * into old from shifts where id = p_id for update;
-    update shifts set work_date = p_date, clock_in = v_in, clock_out = v_out, status = &#x27;ok&#x27;, edited = true,
-                      out_loc = case when v_out is null then null else coalesce(out_loc, &#x27;manual&#x27;) end
-     where id = p_id returning * into s;
-  end if;
-  insert into audit_log(actor_id, emp_id, action, details, reason)
-  values (auth.uid(), s.emp_id, case when p_id is null then &#x27;הוספת דיווח ידנית&#x27; else &#x27;עריכת דיווח&#x27; end,
-          jsonb_build_object(&#x27;before&#x27;, to_jsonb(old), &#x27;after&#x27;, to_jsonb(s)), p_reason);
-  return s;
-end $$;
+-- הסבר מהעובדת על דיווח שהמיקום שלו לא אומת (רק לדיווח שלה, רק ממתין)
+create or replace function public.set_my_note(p_id uuid, p_note text)
+returns void language sql security definer set search_path = public as $$
+  update shifts set emp_note = left(p_note, 300) where id = p_id and emp_id = auth.uid() and status = &#x27;pending&#x27;
+$$;
+grant execute on function public.set_my_note to authenticated;
 
-create or replace function public.admin_decide_shift(p_id uuid, p_approve boolean, p_reason text)
+create or replace function public.admin_delete_shift(p_id uuid, p_reason text)
 returns void language plpgsql security definer set search_path = public as $$
 declare s shifts;
 begin
   if not is_admin() then raise exception &#x27;forbidden&#x27;; end if;
   if coalesce(trim(p_reason), &#x27;&#x27;) = &#x27;&#x27; then raise exception &#x27;חובה לציין סיבה&#x27;; end if;
-  update shifts set status = case when p_approve then &#x27;ok&#x27; else &#x27;rejected&#x27; end::shift_status
-   where id = p_id and status = &#x27;pending&#x27; returning * into s;
+  delete from shifts where id = p_id returning * into s;
   insert into audit_log(actor_id, emp_id, action, details, reason)
-  values (auth.uid(), s.emp_id, case when p_approve then &#x27;אישור דיווח ללא אימות מיקום&#x27; else &#x27;דחיית דיווח ללא אימות מיקום&#x27; end,
-          jsonb_build_object(&#x27;shift&#x27;, p_id), p_reason);
+  values (auth.uid(), s.emp_id, &#x27;מחיקת דיווח&#x27;, jsonb_build_object(&#x27;before&#x27;, to_jsonb(s)), p_reason);
 end $$;
 
-create or replace function public.admin_decide_correction(p_id uuid, p_approve boolean, p_reason text)
+create or replace function public.admin_save_settings(p_address text, p_lat float8, p_lng float8, p_radius int, p_grace int)
 returns void language plpgsql security definer set search_path = public as $$
-declare c correction_requests; s shifts;
+declare old gan_settings;
 begin
   if not is_admin() then raise exception &#x27;forbidden&#x27;; end if;
-  if coalesce(trim(p_reason), &#x27;&#x27;) = &#x27;&#x27; then raise exception &#x27;חובה לציין סיבה&#x27;; end if;
-  update correction_requests set status = case when p_approve then &#x27;approved&#x27; else &#x27;rejected&#x27; end,
-         decided_by = auth.uid(), decided_at = now(), decision_reason = p_reason
-   where id = p_id and status = &#x27;pending&#x27; returning * into c;
-  if c.id is null then raise exception &#x27;הבקשה לא נמצאה או כבר טופלה&#x27;; end if;
-  if p_approve then
-    select * into s from shifts where emp_id = c.emp_id and work_date = c.work_date order by clock_in limit 1;
-    perform admin_set_shift(s.id, c.emp_id, c.work_date,
-      coalesce(c.req_in, (s.clock_in at time zone &#x27;Asia/Jerusalem&#x27;)::time, c.req_out),
-      coalesce(c.req_out, (s.clock_out at time zone &#x27;Asia/Jerusalem&#x27;)::time),
-      &#x27;אישור בקשת תיקון: &#x27; || p_reason);
-  else
-    insert into audit_log(actor_id, emp_id, action, details, reason)
-    values (auth.uid(), c.emp_id, &#x27;דחיית בקשת תיקון&#x27;, to_jsonb(c), p_reason);
-  end if;
+  select * into old from gan_settings where id = 1;
+  insert into gan_settings(id, address, lat, lng, radius_m, grace_min, updated_at)
+  values (1, p_address, p_lat, p_lng, p_radius, p_grace, now())
+  on conflict (id) do update set address = excluded.address, lat = excluded.lat, lng = excluded.lng,
+     radius_m = excluded.radius_m, grace_min = excluded.grace_min, updated_at = now();
+  insert into audit_log(actor_id, action, details, reason)
+  values (auth.uid(), &#x27;עדכון הגדרות הגן&#x27;, jsonb_build_object(&#x27;before&#x27;, to_jsonb(old)), &#x27;עדכון מנהלת&#x27;);
 end $$;
 
--- ---------- RLS ----------
-alter table public.profiles            enable row level security;
-alter table public.gan_settings        enable row level security;
-alter table public.shifts              enable row level security;
-alter table public.correction_requests enable row level security;
-alter table public.absences            enable row level security;
-alter table public.audit_log           enable row level security;
+create or replace function public.admin_set_start(p_emp uuid, p_start time)
+returns void language plpgsql security definer set search_path = public as $$
+declare o time;
+begin
+  if not is_admin() then raise exception &#x27;forbidden&#x27;; end if;
+  select planned_start into o from profiles where id = p_emp;
+  update profiles set planned_start = p_start where id = p_emp;
+  insert into audit_log(actor_id, emp_id, action, details, reason)
+  values (auth.uid(), p_emp, &#x27;שינוי שעת התחלה&#x27;, jsonb_build_object(&#x27;before&#x27;, o, &#x27;after&#x27;, p_start), &#x27;עדכון מנהלת&#x27;);
+end $$;
 
-create policy p_self_or_admin on public.profiles for select using (id = auth.uid() or is_admin());
-create policy p_admin_write   on public.profiles for all using (is_admin()) with check (is_admin());
+grant execute on function public.admin_delete_shift, public.admin_save_settings, public.admin_set_start to authenticated;
 
-create policy g_read  on public.gan_settings for select using (auth.uid() is not null);
-create policy g_admin on public.gan_settings for update using (is_admin()) with check (is_admin());
+-- תיעוד אוטומטי של חופשות והיעדרויות
+create or replace function public.absences_audit() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if tg_op = &#x27;INSERT&#x27; then
+    insert into audit_log(actor_id, emp_id, action, details, reason)
+    values (auth.uid(), new.emp_id, &#x27;הוספת &#x27; || new.kind, to_jsonb(new), coalesce(nullif(trim(new.note), &#x27;&#x27;), &#x27;עדכון היעדרות&#x27;));
+    return new;
+  else
+    insert into audit_log(actor_id, emp_id, action, details, reason)
+    values (auth.uid(), old.emp_id, &#x27;הסרת &#x27; || old.kind, to_jsonb(old), &#x27;הסרה על ידי מנהלת&#x27;);
+    return old;
+  end if;
+end $$;
+drop trigger if exists absences_audit on public.absences;
+create trigger absences_audit after insert or delete on public.absences for each row execute function public.absences_audit();
 
--- משמרות: קריאה בלבד ישירות. כתיבה רק דרך פונקציות security definer.
-create policy s_read on public.shifts for select using (emp_id = auth.uid() or is_admin());
-
-create policy c_read   on public.correction_requests for select using (emp_id = auth.uid() or is_admin());
-create policy c_insert on public.correction_requests for insert
-  with check (emp_id = auth.uid() and status = &#x27;pending&#x27; and decided_by is null and work_date &lt;= il_today());
-
-create policy a_read  on public.absences for select using (emp_id = auth.uid() or is_admin());
-create policy a_admin on public.absences for all using (is_admin()) with check (is_admin() and created_by = auth.uid());
-
-create policy l_read on public.audit_log for select using (is_admin());
--- הרשאות טבלה מפורשות (הפרויקט נוצר בלי הענקת גישה אוטומטית לטבלאות חדשות).
--- RLS עדיין מגביל אילו שורות כל משתמשת רואה. anon (לא מחוברת) לא מקבלת גישה בכלל.
-revoke all on all tables in schema public from anon;
-grant select on public.profiles, public.gan_settings, public.shifts, public.correction_requests, public.absences, public.audit_log to authenticated;
-grant insert, update on public.profiles to authenticated;
-grant update on public.gan_settings to authenticated;
-grant insert on public.correction_requests to authenticated;
-grant insert, update, delete on public.absences to authenticated;
--- אין policy לעדכון/מחיקה ביומן; בנוסף חוסמים גם ברמת ההרשאות:
-revoke update, delete on public.audit_log from anon, authenticated;
-revoke insert, update, delete on public.shifts from anon, authenticated;
-
-grant execute on function public.clock_in, public.clock_out to authenticated;
-grant execute on function public.admin_set_shift, public.admin_decide_shift, public.admin_decide_correction to authenticated;
-revoke execute on function public.check_loc from public, anon, authenticated;
-
--- ---------- שמירת מידע ----------
--- מוצע (לאישור יועץ משפטי): מחיקת רשומות בנות יותר מ-7 שנים, הרצה חודשית (pg_cron).
--- delete from public.shifts where work_date &lt; (il_today() - interval &#x27;7 years&#x27;);
+-- עובדות לא מעדכנות פרופילים בעצמן (רק דרך פונקציות מנהלת / Edge Function)
+revoke insert, update on public.profiles from authenticated;
 </pre></details>
-</main><script>{const b=document.getElementById('c');b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('s').textContent);b.textContent='הועתק ✓'}catch(e){b.textContent='ההעתקה נחסמה. פתחי את "הצגת הקוד" וסמני הכל'}}}</script></body></html>
+<ol><li>ב-Supabase: <b class="k">SQL Editor</b> ← <b class="k">+</b> (שאילתה חדשה).</li><li>מדביקים ולוחצים <b class="k">Run</b>. אם מופיעה אזהרה, מאשרים.</li><li>אמור להופיע <b class="k">Success</b>.</li></ol></section>
+<section><h2>שלב 2: סגירת הרשמה עצמית</h2><p>כך רק דקלה יכולה להוסיף עובדות.</p>
+<ol><li>בתפריט: <b class="k">Authentication</b> ← <b class="k">Sign In / Providers</b> (או <b class="k">Settings</b>).</li><li>מכבים את <b class="k">Allow new users to sign up</b>.</li><li>לוחצים <b class="k">Save</b>.</li></ol></section>
+<section><h2>שלב 3: שירות ניהול העובדות</h2><button data-c="2">העתקת קוד שלב 3</button><details><summary>הצגת הקוד</summary><pre id="c2">// Edge Function &quot;staff&quot;: ניהול עובדות על ידי המנהלת בלבד.
+// יצירת עובדת עם קוד אישי, איפוס קוד, השבתה. המפתח הסודי זמין רק כאן, בשרת.
+import { createClient } from &quot;npm:@supabase/supabase-js@2&quot;;
+
+const DOMAIN = &quot;gan.local&quot;; // שם המשתמש הפנימי: &lt;טלפון&gt;@gan.local (לא נשלח אליו מייל)
+const cors = {
+  &quot;Access-Control-Allow-Origin&quot;: &quot;*&quot;,
+  &quot;Access-Control-Allow-Headers&quot;: &quot;authorization, x-client-info, apikey, content-type&quot;,
+  &quot;Access-Control-Allow-Methods&quot;: &quot;POST, OPTIONS&quot;,
+};
+const json = (b: unknown, s = 200) =&gt;
+  new Response(JSON.stringify(b), { status: s, headers: { ...cors, &quot;Content-Type&quot;: &quot;application/json&quot; } });
+const code6 = () =&gt; String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, &quot;0&quot;);
+const phoneOk = (p: string) =&gt; /^05\d{8}$/.test(p);
+
+Deno.serve(async (req) =&gt; {
+  if (req.method === &quot;OPTIONS&quot;) return new Response(&quot;ok&quot;, { headers: cors });
+  try {
+    const url = Deno.env.get(&quot;SUPABASE_URL&quot;)!;
+    const service = Deno.env.get(&quot;SUPABASE_SERVICE_ROLE_KEY&quot;)!;
+    const admin = createClient(url, service, { auth: { persistSession: false } });
+
+    const token = (req.headers.get(&quot;Authorization&quot;) || &quot;&quot;).replace(/^Bearer\s+/i, &quot;&quot;);
+    const { data: u, error: ue } = await admin.auth.getUser(token);
+    if (ue || !u?.user) return json({ error: &quot;לא מחוברת&quot; }, 401);
+    const { data: me } = await admin.from(&quot;profiles&quot;).select(&quot;id,full_name,is_admin,active&quot;).eq(&quot;id&quot;, u.user.id).single();
+    if (!me?.is_admin || !me.active) return json({ error: &quot;אין הרשאה&quot; }, 403);
+
+    const body = await req.json();
+    const audit = (emp_id: string | null, action: string, reason: string, details: unknown = {}) =&gt;
+      admin.from(&quot;audit_log&quot;).insert({ actor_id: me.id, emp_id, action, reason, details });
+
+    if (body.action === &quot;create&quot;) {
+      const name = String(body.name || &quot;&quot;).trim(), phone = String(body.phone || &quot;&quot;).replace(/\D/g, &quot;&quot;);
+      const role = String(body.role || &quot;סייעת&quot;).trim(), start = body.start || null;
+      if (name.length &lt; 2) return json({ error: &quot;חסר שם&quot; }, 400);
+      if (!phoneOk(phone)) return json({ error: &quot;מספר טלפון לא תקין (05XXXXXXXX)&quot; }, 400);
+      const code = code6();
+      const { data: cu, error: ce } = await admin.auth.admin.createUser({
+        email: `${phone}@${DOMAIN}`, password: code, email_confirm: true, user_metadata: { full_name: name },
+      });
+      if (ce) return json({ error: ce.message.includes(&quot;already&quot;) ? &quot;מספר הטלפון כבר רשום&quot; : ce.message }, 400);
+      const { error: pe } = await admin.from(&quot;profiles&quot;).insert({
+        id: cu.user.id, full_name: name, job_title: role, planned_start: start, login_phone: phone,
+      });
+      if (pe) { await admin.auth.admin.deleteUser(cu.user.id); return json({ error: pe.message }, 400); }
+      await audit(cu.user.id, &quot;הוספת עובדת&quot;, &quot;עדכון מנהלת&quot;, { name, role });
+      return json({ ok: true, code });
+    }
+
+    if (body.action === &quot;reset&quot;) {
+      const code = code6();
+      const { error } = await admin.auth.admin.updateUserById(body.emp, { password: code });
+      if (error) return json({ error: error.message }, 400);
+      await audit(body.emp, &quot;איפוס קוד כניסה&quot;, &quot;עדכון מנהלת&quot;);
+      return json({ ok: true, code });
+    }
+
+    if (body.action === &quot;deactivate&quot; || body.action === &quot;activate&quot;) {
+      if (body.emp === me.id) return json({ error: &quot;לא ניתן להשבית את עצמך&quot; }, 400);
+      const on = body.action === &quot;activate&quot;;
+      await admin.from(&quot;profiles&quot;).update({ active: on }).eq(&quot;id&quot;, body.emp);
+      await admin.auth.admin.updateUserById(body.emp, { ban_duration: on ? &quot;none&quot; : &quot;876000h&quot; });
+      await audit(body.emp, on ? &quot;הפעלת עובדת מחדש&quot; : &quot;השבתת עובדת&quot;, &quot;עדכון מנהלת&quot;);
+      return json({ ok: true });
+    }
+    return json({ error: &quot;פעולה לא מוכרת&quot; }, 400);
+  } catch (e) {
+    return json({ error: String(e?.message || e) }, 500);
+  }
+});
+</pre></details>
+<ol><li>בתפריט: <b class="k">Edge Functions</b> ← <b class="k">Deploy a new function</b> ← <b class="k">Via Editor</b>.</li><li>מוחקים את הקוד שמופיע שם ומדביקים במקומו.</li><li>בשם הפונקציה (Function name) כותבים בדיוק: <b class="k">staff</b></li><li>לוחצים <b class="k">Deploy function</b>.</li></ol></section>
+<section><h2>שלב 4: החשבון של דקלה</h2>
+<ol><li>בתפריט: <b class="k">Authentication</b> ← <b class="k">Users</b> ← <b class="k">Add user</b> ← <b class="k">Create new user</b>.</li>
+<li>ב-Email כותבים את הטלפון של דקלה ואחריו <code>@gan.local</code>, למשל: <code>0501234567@gan.local</code></li>
+<li>ב-Password: קוד בן 6 ספרות שדקלה תזכור (לא 123456).</li><li>מסמנים <b class="k">Auto Confirm User</b> ולוחצים <b class="k">Create user</b>.</li></ol>
+<p>זהו. בכניסה הראשונה לאפליקציה דקלה תוגדר כמנהלת.</p></section>
+</main><script>{document.querySelectorAll('button[data-c]').forEach(b=>b.onclick=async()=>{const t=b.textContent;try{await navigator.clipboard.writeText(document.getElementById('c'+b.dataset.c).textContent);b.textContent='הועתק ✓'}catch(e){b.textContent='ההעתקה נחסמה. פתחי "הצגת הקוד" וסמני הכל'}setTimeout(()=>b.textContent=t,2500)})}</script></body></html>
