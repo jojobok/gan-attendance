@@ -70,6 +70,17 @@ section{padding:64px 0}
 .year h3{color:var(--c)}
 .year ul{margin:0;padding-inline-start:20px;color:var(--ink);font-size:17px}
 
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.facts li{background:#fff;border-radius:999px;padding:8px 16px;font-size:16px;box-shadow:0 1px 0 var(--line)}
+.facts b{color:var(--pink)}
+.day{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;align-items:start}
+@media(max-width:760px){.day{grid-template-columns:1fr}}
+.tl{list-style:none;margin:0;padding:22px 24px;background:#fff;border-radius:22px;box-shadow:0 1px 0 var(--line)}
+.tl li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:17px}
+.tl li:last-child{border-bottom:0}
+.tl time{font-weight:700;color:var(--blue);direction:ltr;text-align:end}
+.note{color:var(--mute);font-size:15px;margin-top:10px}
+
 .quote{background:var(--ink);color:#fff;border-radius:32px;padding:clamp(28px,5vw,56px);display:grid;gap:18px}
 .quote p{font-size:clamp(20px,2.8vw,26px);font-weight:500;margin:0}
 .quote .sig{color:#c9cde4;font-size:17px;font-weight:400}
@@ -151,6 +162,66 @@ footer a{color:var(--mute)}
           <h3>קשר אישי עם ההורים</h3>
           <p>דקלה זמינה בטלפון ובהודעה, וחוזרת לכל הורה. אצלנו ההורים הם שותפים.</p>
         </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="day" style="padding-top:0">
+    <div class="wrap">
+      <div class="kicker">יום בגן</div>
+      <h2>סדר יום קבוע ורגוע</h2>
+      <p style="color:var(--mute);max-width:40em">הגן פועל בימים א׳-ה׳ בין 7:30 ל-16:00, ובימי שישי עד 12:00. מומלץ להגיע עד 8:30, כדי שהילד ישתלב בפעילות הבוקר יחד עם כולם.</p>
+      <ul class="facts">
+        <li><b>א׳-ה׳</b> 7:30-16:00</li>
+        <li><b>שישי</b> עד 12:00</li>
+        <li><b>4 כיתות</b> מהתינוקייה ועד הבוגרים</li>
+        <li><b>מעון</b> בעל רישיון משרד החינוך</li>
+      </ul>
+      <div class="day">
+        <ol class="tl" aria-label="סדר יום לדוגמה, כיתת הבוגרים">
+          <li><time>07:30</time><span>קבלת ילדים ומשחק חופשי</span></li>
+          <li><time>09:00</time><span>שירי בוקר</span></li>
+          <li><time>09:15</time><span>ארוחת בוקר בקבוצות וזמן בחירה למשחק</span></li>
+          <li><time>10:00</time><span>חצר ולמידה בקבוצות קטנות</span></li>
+          <li><time>11:00</time><span>מפגש מרכזי על הנושא הנלמד</span></li>
+          <li><time>11:30</time><span>ארוחת צהריים</span></li>
+          <li><time>12:30</time><span>שעת סיפור ושנת צהריים</span></li>
+          <li><time>14:30</time><span>מתעוררים ומתארגנים</span></li>
+          <li><time>15:00</time><span>פרי וכריך סביב השולחן</span></li>
+          <li><time>15:40</time><span>משחק חופשי במרחבי הגן, ונתראה מחר</span></li>
+        </ol>
+        <div class="year" style="margin-top:0;grid-template-columns:1fr">
+          <div style="--c:var(--green)">
+            <h3>ארוחות</h3>
+            <ul><li>האוכל טרי ומבושל מדי יום במטבח הגן</li><li>בוקר: ירקות טריים, לחם טרי, גבינות, ביצים, טונה, חומוס וטחינה</li><li>צהריים: ארוחה חמה ומגוונת</li><li>אחר הצהריים: כריך עם ממרח תמרים ופרי העונה</li><li>אוכלים יחד סביב שולחנות, ואשת צוות בראש כל שולחן</li></ul>
+          </div>
+          <div style="--c:var(--blue)">
+            <h3>הכיתות</h3>
+            <ul><li>תינוקייה, אפרוחים, פרחים ובוגרים</li><li>שנת צהריים על מזרן אישי בכל הכיתות</li></ul>
+          </div>
+        </div>
+      </div>
+      <p class="note">סדר היום מוצג לדוגמה מכיתת הבוגרים, ובכל כיתה הוא מותאם לגיל הילדים.</p>
+    </div>
+  </section>
+
+  <section id="start" style="padding-top:0">
+    <div class="wrap">
+      <div class="kicker">מתחילים בגן</div>
+      <h2>הסתגלות הדרגתית, בקצב של כל ילד</h2>
+      <div class="year">
+        <div style="--c:var(--pink)">
+          <h3>הימים הראשונים</h3>
+          <ul><li>ההסתגלות נעשית בהדרגה, ובתינוקייה בקבוצות קטנות</li><li>בימים הראשונים ההורים נשארים עם הילד בגן</li><li>משך השהייה מתארך מיום ליום, עד יום מלא</li></ul>
+        </div>
+        <div style="--c:var(--sun)">
+          <h3>מסורות בגן</h3>
+          <ul><li>קבלת שבת בכל יום שישי</li><li>יום הולדת אישי לכל ילד</li><li>חגים במועדם, חלקם יחד עם ההורים</li></ul>
+        </div>
+        <div style="--c:var(--red)">
+          <h3>גדלים יחד</h3>
+          <ul><li>גמילה אישית בתיאום בין ההורים לצוות</li><li>חפץ מעבר מהבית תמיד מוזמן</li><li>בלי ממתקים וחטיפים, לבריאות הילדים</li></ul>
+        </div>
       </div>
     </div>
   </section>
