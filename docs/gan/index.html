@@ -44,7 +44,9 @@ p{margin:0 0 1em;text-wrap:pretty}
 
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px 0 12px;transition:padding .35s ease}
-header .btn{min-height:44px;padding:0 18px;font-size:16px;grid-column:3;justify-self:end}
+header .btn{min-height:44px;padding:0 18px;font-size:16px}
+.hcall{display:flex;justify-content:center;padding:2px 0 12px}
+@media(min-width:601px){.sec{justify-content:center}}
 /* floating entrance sign: rainbow ring in the logo's crayon colours, white face, soft 3D shadow */
 .brand{grid-column:2;display:block;text-decoration:none;--lw:min(560px,calc(100vw - 72px));border-radius:999px}
 .sign{display:block;padding:5px;border-radius:999px;
@@ -145,7 +147,7 @@ footer a{color:var(--mute)}
 
 .dock{display:none}
 @media(max-width:600px){
-  header .btn{display:none}
+  .hcall{display:none}
   .dock{display:flex;gap:10px;position:fixed;inset-inline:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
   .dock .btn{flex:1;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
   footer{padding-bottom:110px}
@@ -165,11 +167,11 @@ footer a{color:var(--mute)}
 <header class="top" id="top">
   <div class="wrap bar">
     <a class="brand" href="#top" aria-label="גן ילדי ישראל רמת אביב, חזרה לראש הדף"><span class="sign"><span><img src="logo.png" alt="ילדי ישראל" width="1344" height="336"></span></span></a>
-    <a class="btn call" href="tel:+972546334000"><svg><use href="#i-phone"/></svg>054-6334000</a>
   </div>
   <nav class="wrap sec" aria-label="ניווט בדף">
     <a href="#day">יום בגן</a><a href="#classes">הכיתות</a><a href="#start">החיים בגן</a><a href="#yard">החצר</a><a href="#faq">שאלות</a><a href="#contact">צרו קשר</a>
   </nav>
+  <div class="wrap hcall"><a class="btn call" href="tel:+972546334000"><svg><use href="#i-phone"/></svg>054-6334000</a></div>
 </header>
 
 <main>
