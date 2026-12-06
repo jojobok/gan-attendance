@@ -48,8 +48,9 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 @media(min-width:601px){.sec{justify-content:center}}
 /* floating entrance sign: rainbow ring in the logo's crayon colours, white face, soft 3D shadow */
 .brand{grid-column:2;display:block;text-decoration:none;--lw:min(560px,calc(100vw - 72px));border-radius:999px}
-.sign{display:block;padding:5px;border-radius:999px;
-  background:linear-gradient(90deg,#d63a8a 0%,#f5a623 22%,#f5d000 36%,#7cc74a 52%,#2fa8e8 72%,#8e3ab8 100%);
+.sign{display:block;padding:8px;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,0) 35%,rgba(0,0,0,0) 65%,rgba(0,0,0,.18) 100%),
+    linear-gradient(90deg,#d6338a 0 16%,#f08a24 16% 32%,#f5d000 32% 48%,#5fbf3a 48% 64%,#1e9be0 64% 82%,#8e2fb8 82% 100%);
   box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 18px 30px -14px rgba(0,0,0,.85),0 6px 12px -6px rgba(0,0,0,.6);
   transition:transform .35s ease,box-shadow .35s ease}
 .sign span{display:block;background:#fff;border-radius:999px;padding:calc(var(--lw) * .03) calc(var(--lw) * .085);
@@ -58,7 +59,7 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px}
 .brand:hover .sign{transform:translateY(-1px)}
 header.top.small .bar{padding:6px 0 10px}
 header.top.small .brand{--lw:min(260px,calc(100vw - 150px))}
-@media(max-width:600px){.brand{--lw:calc(100vw - 48px)}header.top.small .brand{--lw:min(230px,calc(100vw - 120px))}.sign{padding:4px}}
+@media(max-width:600px){.brand{--lw:calc(100vw - 48px)}header.top.small .brand{--lw:min(230px,calc(100vw - 120px))}.sign{padding:6px}}
 
 .hero{padding:40px 0 64px;text-align:center}
 .hero .lead{font-size:clamp(19px,2.6vw,23px);color:var(--mute);max-width:36em;margin:0 auto 28px}
