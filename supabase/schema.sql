@@ -228,6 +228,14 @@ create policy a_read  on public.absences for select using (emp_id = auth.uid() o
 create policy a_admin on public.absences for all using (is_admin()) with check (is_admin() and created_by = auth.uid());
 
 create policy l_read on public.audit_log for select using (is_admin());
+-- הרשאות טבלה מפורשות (הפרויקט נוצר בלי הענקת גישה אוטומטית לטבלאות חדשות).
+-- RLS עדיין מגביל אילו שורות כל משתמשת רואה. anon (לא מחוברת) לא מקבלת גישה בכלל.
+revoke all on all tables in schema public from anon;
+grant select on public.profiles, public.gan_settings, public.shifts, public.correction_requests, public.absences, public.audit_log to authenticated;
+grant insert, update on public.profiles to authenticated;
+grant update on public.gan_settings to authenticated;
+grant insert on public.correction_requests to authenticated;
+grant insert, update, delete on public.absences to authenticated;
 -- אין policy לעדכון/מחיקה ביומן; בנוסף חוסמים גם ברמת ההרשאות:
 revoke update, delete on public.audit_log from anon, authenticated;
 revoke insert, update, delete on public.shifts from anon, authenticated;
