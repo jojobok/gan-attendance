@@ -8,35 +8,38 @@
 <meta property="og:title" content="גן ילדי ישראל רמת אביב">
 <meta property="og:description" content="גן חם ומשפחתי בקבוצות קטנות, בניהול דקלה חיים">
 <meta property="og:image" content="yard3.jpg">
-<meta name="theme-color" content="#fffaf1">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE warm, personal, a gannenet talking to a parent
    IDEA the crayon children of the logo hold hands across the page: colour comes from them
-   COLOUR cream paper, deep ink, the logo's five crayons as accents (one per card)
-   TYPE Rubik 800 for headings, Rubik 400 for text
+   COLOUR near-black paper, warm light text, one orange-pink-purple gradient for emphasis and buttons; crayon colours as small accents
+   TYPE Rubik 300 for big headings with one gradient word, Rubik 400 for text
    LAYOUT phone first; one call-to-action that is always reachable */
-:root{--paper:#fffaf1;--ink:#1d2340;--mute:#5d6380;--line:#efe6d6;--card:#ffffff;
---pink:#c2338a;--green:#5fae2e;--blue:#1d8fd6;--sun:#f5b800;--red:#e2372f;--wa:#1f9d55}
+:root{--paper:#0b0b0d;--ink:#f5f2ef;--mute:#a9a4b0;--line:#2a2630;--card:#151319;--card2:#1c1921;
+--pink:#e2508f;--green:#7cc74a;--blue:#4aa8ee;--sun:#f5b800;--red:#f06a4a;--wa:#1f9d55;--orange:#f0803c;
+--grad:linear-gradient(90deg,#f0803c 0%,#d6336c 55%,#8e2a8f 100%)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.65 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{width:min(1080px,100% - 40px);margin-inline:auto}
-h1,h2,h3{line-height:1.2;margin:0 0 .4em;font-weight:800;text-wrap:balance}
-h1{font-size:clamp(34px,6.5vw,58px)}
-h2{font-size:clamp(28px,4.5vw,40px)}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;font-weight:700;text-wrap:balance}
+h1,h2{font-weight:300;letter-spacing:-.01em}
+h1{font-size:clamp(40px,8vw,72px)}
+h2{font-size:clamp(32px,5.5vw,52px)}
+.g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
 h3{font-size:21px}
 p{margin:0 0 1em;text-wrap:pretty}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;font-size:19px;transition:transform .15s}
 .btn:active{transform:scale(.97)}
 .btn svg{width:22px;height:22px;flex:none}
-.call{background:var(--ink);color:#fff}
+.call{background:var(--grad);color:#fff}
 .wa{background:var(--wa);color:#fff}
-.ghost{border:2px solid var(--ink)}
+.ghost{border:1.5px solid var(--line);color:var(--ink)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -45,53 +48,54 @@ header.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
 .name small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 header .btn{min-height:44px;padding:0 18px;font-size:16px}
 
-.hero{padding:28px 0 56px;text-align:center}
-.hero .logo{margin:0 auto 26px;width:min(760px,100%);mix-blend-mode:multiply}
+.hero{padding:40px 0 64px;text-align:center;background:radial-gradient(60% 50% at 50% 0%,rgba(214,51,108,.22),transparent 70%)}
+.hero .logo{margin:0 auto 30px;width:min(620px,100%);background:#fff;border-radius:28px;padding:14px 22px}
 .hero .lead{font-size:clamp(19px,2.6vw,23px);color:var(--mute);max-width:36em;margin:0 auto 28px}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero figure{margin:44px auto 0;max-width:900px}
 .hero figure img{border-radius:28px;width:100%;aspect-ratio:16/9;object-fit:cover;box-shadow:0 18px 40px -22px rgba(29,35,64,.45)}
 
 section{padding:64px 0}
-.kicker{font-weight:700;color:var(--pink);font-size:16px;margin-bottom:6px}
+.kicker{display:flex;width:fit-content;align-items:center;gap:10px;font-weight:600;color:var(--orange);font-size:15px;letter-spacing:.02em;margin-bottom:14px;padding:6px 16px;border:1px solid color-mix(in srgb,var(--orange) 45%,transparent);border-radius:999px}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange)}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:28px}
-.why article{background:var(--card);border-radius:22px;padding:24px;border-top:6px solid var(--c);box-shadow:0 1px 0 var(--line)}
-.why .ic{width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,#fff);color:var(--c);display:grid;place-items:center;margin-bottom:14px}
+.why article{background:var(--card);border-radius:22px;padding:24px;border:1px solid var(--line);border-top:3px solid var(--c)}
+.why .ic{width:48px;height:48px;border-radius:14px;background:color-mix(in srgb,var(--c) 18%,var(--card));color:var(--c);display:grid;place-items:center;margin-bottom:14px}
 .why .ic svg{width:26px;height:26px}
 .why p{color:var(--mute);margin:0;font-size:17px}
 
-.yard{background:#fff}
+.yard{background:var(--card)}
 .gal{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:26px}
 .gal img{border-radius:22px;width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
 @media(max-width:700px){.gal{grid-template-columns:1fr}}
 
 .year{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:28px}
-.year div{padding:22px 24px;border-radius:22px;background:color-mix(in srgb,var(--c) 10%,#fff)}
+.year div{padding:22px 24px;border-radius:22px;background:var(--card2);border:1px solid var(--line)}
 .year h3{color:var(--c)}
 .year ul{margin:0;padding-inline-start:20px;color:var(--ink);font-size:17px}
 
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0;list-style:none}
-.facts li{background:#fff;border-radius:999px;padding:8px 16px;font-size:16px;box-shadow:0 1px 0 var(--line)}
-.facts b{color:var(--pink)}
+.facts li{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:16px}
+.facts b{color:var(--orange)}
 .day{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;align-items:start}
 @media(max-width:760px){.day{grid-template-columns:1fr}}
-.tl{list-style:none;margin:0;padding:22px 24px;background:#fff;border-radius:22px;box-shadow:0 1px 0 var(--line)}
+.tl{list-style:none;margin:0;padding:22px 24px;background:var(--card);border:1px solid var(--line);border-radius:22px}
 .tl li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:17px}
 .tl li:last-child{border-bottom:0}
-.tl time{font-weight:700;color:var(--blue);direction:ltr;text-align:end}
+.tl time{font-weight:700;color:var(--orange);direction:ltr;text-align:end}
 .note{color:var(--mute);font-size:15px;margin-top:10px}
 
 .sec{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;margin-top:-4px}
 .sec::-webkit-scrollbar{display:none}
 .sec a{white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:15px;text-decoration:none;color:var(--mute)}
-.sec a:hover{background:#fff;color:var(--ink)}
+.sec a:hover{background:var(--card2);color:var(--ink)}
 section,[id]{scroll-margin-top:118px}
 
 .picker{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.picker button{font:inherit;font-size:16px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:10px 18px;cursor:pointer;color:var(--ink);min-height:44px}
+.picker button{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;cursor:pointer;color:var(--ink);min-height:44px}
 .picker button b{font-weight:700}
-.picker button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.cls{margin-top:18px;background:#fff;border-radius:22px;padding:26px;border-top:6px solid var(--c);box-shadow:0 1px 0 var(--line)}
+.picker button[aria-pressed="true"]{background:var(--grad);color:#fff;border-color:transparent}
+.cls{margin-top:18px;background:var(--card);border-radius:22px;padding:26px;border:1px solid var(--line);border-top:3px solid var(--c)}
 .cls h3{color:var(--c);font-size:26px;margin-bottom:12px}
 .cls dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 20px;margin:0;font-size:17px}
 .cls dt{color:var(--mute)}
@@ -99,21 +103,21 @@ section,[id]{scroll-margin-top:118px}
 @media(max-width:520px){.cls dl{grid-template-columns:1fr;gap:2px}.cls dd{margin-bottom:10px}}
 
 .faq{display:grid;gap:12px;margin-top:26px;max-width:820px}
-.faq details{background:#fff;border-radius:18px;box-shadow:0 1px 0 var(--line)}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:18px}
 .faq summary{cursor:pointer;padding:18px 22px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--pink);font-size:24px;line-height:1}
+.faq summary::after{content:"+";color:var(--orange);font-size:24px;line-height:1}
 .faq details[open] summary::after{content:"–"}
 .faq p{padding:0 22px 18px;margin:0;color:var(--mute)}
 
-.quote{background:var(--ink);color:#fff;border-radius:32px;padding:clamp(28px,5vw,56px);display:grid;gap:18px}
+.quote{background:radial-gradient(120% 140% at 100% 0%,#3a1430 0%,#1a1020 45%,var(--card) 100%);border:1px solid var(--line);color:var(--ink);border-radius:32px;padding:clamp(28px,5vw,56px);display:grid;gap:18px}
 .quote p{font-size:clamp(20px,2.8vw,26px);font-weight:500;margin:0}
-.quote .sig{color:#c9cde4;font-size:17px;font-weight:400}
+.quote .sig{color:var(--mute);font-size:17px;font-weight:400}
 
 .contact{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
 @media(max-width:760px){.contact{grid-template-columns:1fr}}
 .lines{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.lines a,.lines span{display:flex;align-items:center;gap:14px;padding:16px 18px;background:#fff;border-radius:18px;text-decoration:none;box-shadow:0 1px 0 var(--line)}
+.lines a,.lines span{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;text-decoration:none}
 .lines svg{width:24px;height:24px;flex:none;color:var(--blue)}
 .lines b{display:block;font-size:14px;color:var(--mute);font-weight:500}
 .lines bdi{font-weight:700}
@@ -155,7 +159,7 @@ footer a{color:var(--mute)}
   <div class="hero">
     <div class="wrap">
       <img class="logo" src="logo.png" alt="ילדי ישראל" width="1344" height="336">
-      <h1>גן ילדי ישראל רמת אביב</h1>
+      <h1>גן ילדי ישראל <span class="g">רמת אביב</span></h1>
       <p class="lead">גן חם ומשפחתי, בקבוצות קטנות ולפי הצרכים של כל ילד. צוות גננות מסור ובעל ניסיון, חצר מאובזרת, ודקלה, מנהלת הגן, זמינה לכל שאלה.</p>
       <div class="cta">
         <a class="btn call" href="tel:+972546334000"><svg><use href="#i-phone"/></svg>התקשרו לדקלה</a>
@@ -168,7 +172,7 @@ footer a{color:var(--mute)}
   <section id="why">
     <div class="wrap">
       <div class="kicker">למה אצלנו</div>
-      <h2>מקום שבו כל ילד מקבל תשומת לב</h2>
+      <h2>מקום שבו כל ילד מקבל <span class="g">תשומת לב</span></h2>
       <div class="why">
         <article style="--c:var(--pink)">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14.5 20a4.5 4.5 0 0 1 7-3.7"/></svg></div>
@@ -197,7 +201,7 @@ footer a{color:var(--mute)}
   <section id="day" style="padding-top:0">
     <div class="wrap">
       <div class="kicker">יום בגן</div>
-      <h2>סדר יום קבוע ורגוע</h2>
+      <h2>סדר יום קבוע <span class="g">ורגוע</span></h2>
       <p style="color:var(--mute);max-width:40em">הגן פועל בימים א׳-ה׳ בין 7:30 ל-16:00, ובימי שישי בין 8:00 ל-12:00 (מלבד יום שישי האחרון בכל חודש; בתינוקייה אין פעילות בימי שישי). מומלץ להגיע עד 8:30, כדי שהילד ישתלב בפעילות הבוקר יחד עם כולם.</p>
       <ul class="facts">
         <li><b>א׳-ה׳</b> 7:30-16:00</li>
@@ -233,7 +237,7 @@ footer a{color:var(--mute)}
   <section id="classes" style="padding-top:0">
     <div class="wrap">
       <div class="kicker">הכיתות</div>
-      <h2>בן או בת כמה הילד?</h2>
+      <h2>בן או בת <span class="g">כמה הילד?</span></h2>
       <p style="color:var(--mute);max-width:40em">בחרו את הגיל, ותראו באיזו כיתה הילד יהיה ומה מחכה לו שם.</p>
       <div class="picker" role="group" aria-label="בחירת גיל"><button type="button" aria-pressed="true" aria-controls="cls0" data-k="0"><b>7 חודשים עד שנה</b> · תינוקייה</button><button type="button" aria-pressed="false" aria-controls="cls1" data-k="1"><b>שנה עד שנה וחצי</b> · אפרוחים</button><button type="button" aria-pressed="false" aria-controls="cls2" data-k="2"><b>שנה וחצי עד שנתיים</b> · פרחים</button><button type="button" aria-pressed="false" aria-controls="cls3" data-k="3"><b>שנתיים עד שלוש</b> · בוגרים</button></div>
       <div class="cls" id="cls0" style="--c:var(--pink)">
@@ -258,7 +262,7 @@ footer a{color:var(--mute)}
   <section id="start" style="padding-top:0">
     <div class="wrap">
       <div class="kicker">החיים בגן</div>
-      <h2>בקצב של כל ילד</h2>
+      <h2>בקצב <span class="g">של כל ילד</span></h2>
       <div class="year" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
         <div style="--c:var(--pink)">
           <h3>הימים הראשונים</h3>
@@ -291,7 +295,7 @@ footer a{color:var(--mute)}
   <section class="yard" id="yard">
     <div class="wrap">
       <div class="kicker">החצר שלנו</div>
-      <h2>מרחב לשחק, לטפס ולגלות</h2>
+      <h2>מרחב לשחק, לטפס <span class="g">ולגלות</span></h2>
       <p style="color:var(--mute);max-width:40em">בגן שתי חצרות, של 300 מ״ר ושל 159 מ״ר, עם דשא, מגלשות ומתקני טיפוס, ארמון משחק, מכוניות ופינת שולחנות. בתוך הגן יש חדר ג׳ימבורי לתנועה ומשחק, וחדר אוכל.</p>
       <ul class="facts">
         <li><b>2 חצרות</b> 300 מ״ר ו-159 מ״ר</li>
@@ -308,7 +312,7 @@ footer a{color:var(--mute)}
   <section id="year">
     <div class="wrap">
       <div class="kicker">חיים את השנה</div>
-      <h2>חגים, ערכים וחוויות</h2>
+      <h2>חגים, ערכים <span class="g">וחוויות</span></h2>
       <div class="year">
         <div style="--c:var(--blue)">
           <h3>יום העצמאות</h3>
@@ -333,7 +337,7 @@ footer a{color:var(--mute)}
   <section id="faq" style="padding-top:0">
     <div class="wrap">
       <div class="kicker">שאלות נפוצות</div>
-      <h2>מה הורים שואלים אותנו</h2>
+      <h2>מה הורים <span class="g">שואלים אותנו</span></h2>
       <div class="faq">
         <details><summary>מה קורה כשהילד חולה?</summary><p>ילד שהעלה חום, שלשל פעמיים ברצף או עם דלקת עיניים יחזור הביתה, וישוב לגן אחרי 24 שעות בלי תסמינים. כך שומרים על כל הילדים ועל הצוות.</p></details>
         <details><summary>אפשר לתת לילד תרופות בגן?</summary><p>לא. לפי הנחיית משרד הבריאות אסור לתת תרופות בגנים, לא טיפול מונע ולא טיפול המשך.</p></details>
@@ -352,7 +356,7 @@ footer a{color:var(--mute)}
         <p>”אני מזמינה אתכם ההורים לשוחח איתי ולשמוע על הגן, על צוות הגננות ועל שיטת הלימוד בקבוצות קטנות.“</p>
         <div class="sig">דקלה חיים, מנהלת הגן</div>
         <div class="cta" style="justify-content:flex-start">
-          <a class="btn" style="background:#fff;color:var(--ink)" href="tel:+972546334000"><svg><use href="#i-phone"/></svg>לפרטים והרשמה</a>
+          <a class="btn call" href="tel:+972546334000"><svg><use href="#i-phone"/></svg>לפרטים והרשמה</a>
         </div>
       </div>
     </div>
@@ -362,7 +366,7 @@ footer a{color:var(--mute)}
     <div class="wrap contact">
       <div>
         <div class="kicker">צרו קשר</div>
-        <h2>נשמח להכיר</h2>
+        <h2>נשמח <span class="g">להכיר</span></h2>
         <p style="color:var(--mute)">אפשר להתקשר, לשלוח הודעה בוואטסאפ או במייל. דקלה חוזרת לכל פנייה.</p>
       </div>
       <ul class="lines">
