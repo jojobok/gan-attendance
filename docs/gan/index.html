@@ -43,16 +43,23 @@ p{margin:0 0 1em;text-wrap:pretty}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
-.name{font-weight:800;font-size:18px;flex:1;text-decoration:none}
-.name small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-header .btn{min-height:44px;padding:0 18px;font-size:16px}
+header.top .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:16px 0 12px;transition:padding .35s ease}
+header .btn{min-height:44px;padding:0 18px;font-size:16px;grid-column:3;justify-self:end}
+/* floating entrance sign: rainbow ring in the logo's crayon colours, white face, soft 3D shadow */
+.brand{grid-column:2;display:block;text-decoration:none;--lw:min(560px,calc(100vw - 72px));border-radius:999px}
+.sign{display:block;padding:5px;border-radius:999px;
+  background:linear-gradient(90deg,#d63a8a 0%,#f5a623 22%,#f5d000 36%,#7cc74a 52%,#2fa8e8 72%,#8e3ab8 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 -2px 0 rgba(0,0,0,.25) inset,0 18px 30px -14px rgba(0,0,0,.85),0 6px 12px -6px rgba(0,0,0,.6);
+  transition:transform .35s ease,box-shadow .35s ease}
+.sign span{display:block;background:#fff;border-radius:999px;padding:calc(var(--lw) * .03) calc(var(--lw) * .085);
+  box-shadow:0 3px 6px rgba(0,0,0,.12) inset,0 -2px 0 rgba(0,0,0,.04) inset}
+.sign img{display:block;width:calc(var(--lw) * .83);height:auto;aspect-ratio:1344/336;transition:width .35s ease}
+.brand:hover .sign{transform:translateY(-1px)}
+header.top.small .bar{padding:8px 0 6px}
+header.top.small .brand{--lw:min(260px,calc(100vw - 150px))}
+@media(max-width:600px){.brand{--lw:calc(100vw - 48px)}header.top.small .brand{--lw:min(230px,calc(100vw - 120px))}.sign{padding:4px}}
 
-.hero{padding:40px 0 64px;text-align:center;background:radial-gradient(60% 50% at 50% 0%,rgba(214,51,108,.22),transparent 70%)}
-.logo-frame{position:relative;max-width:960px;margin:0 auto 36px;padding:3px;border-radius:32px;background:var(--grad);box-shadow:0 24px 70px -28px rgba(214,51,108,.6)}
-.logo-frame::after{content:"";position:absolute;inset:-14px;border-radius:44px;border:1px dashed color-mix(in srgb,var(--orange) 35%,transparent);pointer-events:none}
-.hero .logo{display:block;width:100%;height:auto;aspect-ratio:1344/336;background:#fff;border-radius:29px;padding:clamp(10px,2.4vw,24px) clamp(12px,3.5vw,40px)}
-@media(max-width:600px){.logo-frame{border-radius:22px;margin-inline:6px}.logo-frame::after{inset:-9px;border-radius:30px}.hero .logo{border-radius:19px;padding:6px 8px}}
+.hero{padding:40px 0 64px;text-align:center}
 .hero .lead{font-size:clamp(19px,2.6vw,23px);color:var(--mute);max-width:36em;margin:0 auto 28px}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .hero figure{margin:44px auto 0;max-width:900px}
@@ -99,7 +106,7 @@ section{padding:64px 0}
 .sec::-webkit-scrollbar{display:none}
 .sec a{white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:15px;text-decoration:none;color:var(--mute)}
 .sec a:hover{background:var(--card2);color:var(--ink)}
-section,[id]{scroll-margin-top:118px}
+section,[id]{scroll-margin-top:150px}
 
 .picker{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .picker button{font:inherit;font-size:16px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;cursor:pointer;color:var(--ink);min-height:44px}
@@ -143,7 +150,7 @@ footer a{color:var(--mute)}
   .dock .btn{flex:1;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
   footer{padding-bottom:110px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.bar,.sign,.sign img{transition:none}}
 </style>
 </head>
 <body>
@@ -155,9 +162,9 @@ footer a{color:var(--mute)}
   <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></symbol>
 </svg>
 
-<header class="top">
-  <div class="wrap">
-    <a class="name" href="#">גן ילדי ישראל<small>רמת אביב · בניהול דקלה חיים</small></a>
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="גן ילדי ישראל רמת אביב, חזרה לראש הדף"><span class="sign"><span><img src="logo.png" alt="ילדי ישראל" width="1344" height="336"></span></span></a>
     <a class="btn call" href="tel:+972546334000"><svg><use href="#i-phone"/></svg>054-6334000</a>
   </div>
   <nav class="wrap sec" aria-label="ניווט בדף">
@@ -168,7 +175,6 @@ footer a{color:var(--mute)}
 <main>
   <div class="hero">
     <div class="wrap">
-      <div class="logo-frame"><img class="logo" src="logo.png" alt="ילדי ישראל" width="1344" height="336"></div>
       <h1>גן ילדי ישראל <span class="g">רמת אביב</span></h1>
       <p class="lead">גן חם ומשפחתי, בקבוצות קטנות ולפי הצרכים של כל ילד. צוות גננות מסור ובעל ניסיון, חצר מאובזרת, ודקלה, מנהלת הגן, זמינה לכל שאלה.</p>
       <div class="cta">
@@ -408,6 +414,18 @@ footer a{color:var(--mute)}
   <a class="btn wa" href="https://wa.me/972546334000" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>וואטסאפ</a>
 </div>
 <script>
+(function(){
+  var h=document.querySelector('header.top'),small=false,ticking=false;
+  function update(){
+    var y=window.scrollY;
+    if(!small&&y>120){small=true;h.classList.add('small');}
+    else if(small&&y<20){small=false;h.classList.remove('small');}
+    ticking=false;
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+  update();
+  document.querySelector('.brand').addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});});
+})();
 document.querySelectorAll('.picker button').forEach(function(b){
   b.addEventListener('click',function(){
     document.querySelectorAll('.picker button').forEach(function(x){
