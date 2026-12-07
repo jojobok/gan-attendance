@@ -45,6 +45,10 @@ p{margin:0 0 1em;text-wrap:pretty}
 header.top{position:fixed;top:0;inset-inline:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 0 16px;transition:padding .35s ease}
 header .btn{min-height:44px;padding:0 18px;font-size:16px}
+/* staff shortcut: only on a device that opened the page once with ?dikla */
+.staff{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
+.staff[hidden]{display:none}
+.staff svg{width:22px;height:22px}
 @media(min-width:601px){.sec{justify-content:center}}
 /* floating entrance sign: rainbow ring in the logo's crayon colours, white face, soft 3D shadow */
 .brand{grid-column:2;display:block;text-decoration:none;--lw:min(560px,calc(100vw - 72px));border-radius:999px}
@@ -420,11 +424,22 @@ footer a{color:var(--mute)}
 <footer>
   <div class="wrap">
     <span>© גן ילדי ישראל רמת אביב · בניהול דקלה חיים</span>
-    <a href="https://shaon.israelchildren.co.il/">כניסת צוות</a>
   </div>
 </footer>
+<a class="staff" id="staff" href="https://shaon.israelchildren.co.il/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>שעון נוכחות</a>
 
 <script>
+(function(){
+  var K='gan_staff',q=new URLSearchParams(location.search),on=false;
+  try{
+    if(q.has('dikla')){
+      if(q.get('dikla')==='off')localStorage.removeItem(K);else localStorage.setItem(K,'1');
+      q.delete('dikla');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    }
+    on=localStorage.getItem(K)==='1';
+  }catch(e){}
+  document.getElementById('staff').hidden=!on;
+})();
 (function(){
   var h=document.querySelector('header.top'),small=false,ticking=false;
   function update(){
