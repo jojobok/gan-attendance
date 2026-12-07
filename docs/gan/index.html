@@ -5,9 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>גן ילדי ישראל רמת אביב | בניהול דקלה חיים</title>
 <meta name="description" content="גן ילדי ישראל ברמת אביב לגילאי 7 חודשים עד 3 שנים: גן חם ומשפחתי בקבוצות קטנות, צוות גננות מסור ובעל ניסיון וחצר מאובזרת. בניהול דקלה חיים, 054-6334000.">
+<link rel="canonical" href="https://shaon.israelchildren.co.il/gan/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="גן ילדי ישראל רמת אביב">
+<meta property="og:url" content="https://shaon.israelchildren.co.il/gan/">
 <meta property="og:title" content="גן ילדי ישראל רמת אביב">
-<meta property="og:description" content="גן חם ומשפחתי בקבוצות קטנות, בניהול דקלה חיים">
-<meta property="og:image" content="yard3.jpg">
+<meta property="og:description" content="גן חם ומשפחתי בקבוצות קטנות, לגילאי 7 חודשים עד 3 שנים. בניהול דקלה חיים, 054-6334000">
+<meta property="og:image" content="https://shaon.israelchildren.co.il/gan/share.jpg">
+<meta property="og:image:secure_url" content="https://shaon.israelchildren.co.il/gan/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="גן ילדי ישראל רמת אביב: הלוגו של הגן ואיורים של ילדים משחקים, יוצרים ושומעים סיפור">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shaon.israelchildren.co.il/gan/share.jpg">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,10 +57,6 @@ p{margin:0 0 1em;text-wrap:pretty}
 header.top{position:fixed;top:0;inset-inline:0;z-index:5;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 0 16px;transition:padding .35s ease}
 header .btn{min-height:44px;padding:0 18px;font-size:16px}
-/* staff shortcut: only on a device that opened the page once with ?dikla */
-.staff{position:fixed;inset-inline-end:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:16px;text-decoration:none;box-shadow:0 10px 24px -8px rgba(0,0,0,.7)}
-.staff[hidden]{display:none}
-.staff svg{width:22px;height:22px}
 @media(min-width:601px){.sec{justify-content:center}}
 /* floating entrance sign: rainbow ring in the logo's crayon colours, white face, soft 3D shadow */
 .brand{grid-column:2;display:block;text-decoration:none;--lw:min(560px,calc(100vw - 72px));border-radius:999px}
@@ -426,20 +434,8 @@ footer a{color:var(--mute)}
     <span>© גן ילדי ישראל רמת אביב · בניהול דקלה חיים</span>
   </div>
 </footer>
-<a class="staff" id="staff" href="https://shaon.israelchildren.co.il/" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>שעון נוכחות</a>
 
 <script>
-(function(){
-  var K='gan_staff',q=new URLSearchParams(location.search),on=false;
-  try{
-    if(q.has('dikla')){
-      if(q.get('dikla')==='off')localStorage.removeItem(K);else localStorage.setItem(K,'1');
-      q.delete('dikla');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
-    }
-    on=localStorage.getItem(K)==='1';
-  }catch(e){}
-  document.getElementById('staff').hidden=!on;
-})();
 (function(){
   var h=document.querySelector('header.top'),small=false,ticking=false;
   function update(){
