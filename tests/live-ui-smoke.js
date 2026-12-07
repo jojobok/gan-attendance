@@ -23,7 +23,7 @@ await p.route('**/leaflet.min.js',r=>r.fulfill({path:'/tmp/claude-0/s/7521034672
 await p.route('**/leaflet.min.css',r=>r.fulfill({path:'/tmp/claude-0/s/752103467288/scratchpad/pkg/lf/package/dist/leaflet.css'}));
 await p.route('https://tile.openstreetmap.org/**',r=>r.fulfill({status:204}));
 await p.route('https://nominatim.openstreetmap.org/**',r=>r.fulfill({contentType:'application/json',body:JSON.stringify([{display_name:'הרצל 10, רחובות',lat:'31.8969',lon:'34.8086'},{display_name:'הרצל 10, ראשון לציון',lat:'31.96',lon:'34.80'}])}));
-await p.goto('file://'+path.resolve(__dirname,'../docs/index.html'));
+await p.goto('file://'+path.resolve(__dirname,'../docs/shaon/index.html'));
 const type=async(ph,pin)=>{await p.fill('#ph',ph);for(const k of pin)await p.click(`[data-k="${k}"]`)};
 await type('0501111111','999999');await p.waitForSelector('#pinErr:not(:empty)');console.log('bad code:',await p.textContent('#pinErr'));
 await type('0501111111','111111');await p.waitForSelector('#claim');console.log('first-admin setup shown');

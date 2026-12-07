@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>גן ילדי ישראל רמת אביב</title>
+<script>
+// Hebrew shortcuts: /גן → /gan/, /שעון → /shaon/; anything else → the gan page
+(function(){
+  var p=decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g,'');
+  var to={'גן':'/gan/','שעון':'/shaon/','gan':'/gan/','shaon':'/shaon/'}[p]||'/gan/';
+  location.replace(to+location.search+location.hash);
+})();
+</script>
+<style>body{margin:0;background:#0b0b0d;color:#f5f2ef;font:18px/1.6 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#f0803c}</style>
+</head>
+<body><p><a href="/gan/">לאתר גן ילדי ישראל</a></p></body>
+</html>
